@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>알림 센터 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .alerts-kpi { margin-bottom: 24px; }
+    .alerts-filter { margin-bottom: 20px; }
+
+    .alert-list { display: flex; flex-direction: column; gap: 12px; }
+    .alert-row {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 16px;
+      align-items: center;
+      border-left: 4px solid var(--gray-300);
+      transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+    }
+    .alert-row:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .alert-row.urgent { border-left-color: var(--danger); }
+    .alert-row.warning { border-left-color: var(--warning); }
+    .alert-row.info { border-left-color: var(--info); }
+
+    .alert-icon-wrap {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .alert-icon-wrap.urgent { background: #FEE2E2; color: #991B1B; }
+    .alert-icon-wrap.warning { background: #FEF3C7; color: #92400E; }
+    .alert-icon-wrap.info { background: var(--primary-bg); color: var(--primary-dark); }
+
+    .alert-main { min-width: 0; }
+    .alert-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .alert-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+    .alert-body { font-size: 0.8125rem; color: var(--text-secondary); }
+    .alert-meta { font-size: 0.72rem; color: var(--text-tertiary); margin-top: 6px; display: flex; gap: 10px; }
+
+    .alert-dday {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      min-width: 54px;
+      text-align: center;
+    }
+    .alert-dday.urgent { background: #FEE2E2; color: #991B1B; }
+    .alert-dday.warn { background: #FEF3C7; color: #92400E; }
+    .alert-dday.ok { background: var(--accent-bg); color: var(--accent-dark); }
+
+    .alert-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-tertiary);
+    }
+    .empty-state-icon { font-size: 3rem; margin-bottom: 14px; }
+    .empty-state-title { font-size: 1.1rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+
+    .rules-card { margin-top: 28px; }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .rule-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+    }
+    .rule-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .rule-item-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .rule-item-dot.urgent { background: var(--danger); }
+    .rule-item-dot.warning { background: var(--warning); }
+    .rule-item-title { font-size: 0.875rem; font-weight: 700; color: var(--text-primary); }
+    .rule-item-desc { font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.6; }
+
+    @media (max-width: 768px) {
+      .alert-row { grid-template-columns: auto 1fr; }
+      .alert-dday, .alert-actions { grid-column: 2; justify-self: start; }
+      .alert-actions { margin-top: 8px; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid alerts-kpi" id="alertKpiGrid"></div>
+
+      <!-- Filter Chips -->
+      <div class="alerts-filter">
+        <div class="chip-row" id="filterChips">
+          <span class="chip" data-filter="all">전체</span>
+          <span class="chip" data-filter="urgent">&#x1F6A8; 긴급</span>
+          <span class="chip" data-filter="warning">&#x26A0; 임박</span>
+          <span class="chip" data-filter="payment">&#x1F4B0; 지불관련</span>
+          <span class="chip" data-filter="ending">&#x1F4C5; 종료관련</span>
+        </div>
+      </div>
+
+      <!-- Alert List -->
+      <div class="alert-list" id="alertList"></div>
+
+      <!-- Rules / Settings Card -->
+      <div class="card rules-card">
+        <div class="card-header">
+          <div class="card-title">&#x2699; 알림 규칙 설정</div>
+          <span class="badge badge-gray">기본 규칙</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:0.8125rem; color:var(--text-tertiary); margin-bottom:16px;">
+            AX Revenue OS는 다음 규칙에 따라 계약의 지불 일정과 종료 일정을 자동 모니터링합니다.
+          </p>
+          <div class="rules-grid" id="rulesGrid"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script src="js/alert-engine.js"></script>
+<script src="js/ontology.js"></script>
+<script src="js/reasoner.js"></script>
+<script>
+  // URL 파라미터
+  const params = new URLSearchParams(window.location.search);
+  let currentFilter = params.get('filter') || 'all';
+
+  // 알림 데이터 (alert-engine + 온톨로지 추론 규칙 합성)
+  const today = getToday();
+  const baseAlerts = computeAlerts(DemoData.contracts, today);
+  const ruleAlerts = (typeof reasonerAlerts === 'function') ? reasonerAlerts({ today }) : [];
+  // 중복 제거 (R1이 base의 payment_due를 재생성하므로, base 우선)
+  const existingIds = new Set(baseAlerts.map(a => a.id));
+  const extraAlerts = ruleAlerts.filter(a => !existingIds.has(a.id) && !/^R1-/.test(a.id));
+  const allAlerts = [...baseAlerts, ...extraAlerts];
+  const summary = summarizeAlerts(allAlerts);
+
+  // 사이드바 · 헤더
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('alerts', summary.urgent);
+  document.getElementById('headerMount').outerHTML = renderHeader('알림 센터', '지불 임박 · 계약 종료 · 연체 통합 모니터링');
+
+  // KPI Cards
+  const unread = Math.max(0, summary.total - 3); // 임시: 전체 - 3
+  const kpiGrid = document.getElementById('alertKpiGrid');
+  kpiGrid.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F514;</span> 전체 알림</div>
+      <div class="kpi-value">${summary.total}<span class="kpi-value-sub">건</span></div>
+      <span class="kpi-change">활성 계약 기준</span>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F6A8;</span> 긴급</div>
+      <div class="kpi-value">${summary.urgent}<span class="kpi-value-sub">건</span></div>
+      <span class="kpi-change down">D-3 이내 · 연체 포함</span>
+    </div>
+    <div class="kpi-card kpi-warning">
+      <div class="kpi-label"><span class="kpi-icon">&#x26A0;</span> 경고</div>
+      <div class="kpi-value">${summary.warning}<span class="kpi-value-sub">건</span></div>
+      <span class="kpi-change">D-7 ~ D-30 이내</span>
+    </div>
+    <div class="kpi-card kpi-accent">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F4E8;</span> 읽지 않음</div>
+      <div class="kpi-value">${unread}<span class="kpi-value-sub">건</span></div>
+      <span class="kpi-change">확인 필요</span>
+    </div>
+  `;
+
+  // Filter
+  function applyFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('#filterChips .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === filter);
+    });
+    // URL 업데이트
+    const url = new URL(window.location);
+    url.searchParams.set('filter', filter);
+    window.history.replaceState({}, '', url);
+
+    renderAlerts();
+  }
+
+  function filterAlerts(alerts, filter) {
+    switch (filter) {
+      case 'urgent': return alerts.filter(a => a.severity === 'urgent');
+      case 'warning': return alerts.filter(a => a.severity === 'warning');
+      case 'payment': return alerts.filter(a => a.type.startsWith('payment'));
+      case 'ending': return alerts.filter(a => a.type === 'contract_ending');
+      default: return alerts;
+    }
+  }
+
+  function renderAlerts() {
+    const list = document.getElementById('alertList');
+    const filtered = filterAlerts(allAlerts, currentFilter);
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">&#x2705;</div>
+          <div class="empty-state-title">해당 조건의 알림이 없습니다</div>
+          <div>모든 계약이 정상 운영 중이거나, 필터를 변경해 보세요.</div>
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = filtered.map(a => {
+      const sev = alertSeverityClass(a.severity);
+      const contract = getContract(a.contract_id);
+      const customer = contract ? (getCustomer(contract.customer_id) || {}) : {};
+      const dateStr = formatDate(a.due_date);
+      return `
+        <div class="alert-row ${sev}">
+          <div class="alert-icon-wrap ${sev}">${alertIcon(a.type)}</div>
+          <div class="alert-main">
+            <div class="alert-title-row">
+              <span class="alert-title">${a.title}</span>
+              <span class="badge badge-gray">${a.contract_id}</span>
+            </div>
+            <div class="alert-body">${a.body}</div>
+            <div class="alert-meta">
+              <span>&#x1F464; ${customer.name || '-'}</span>
+              <span>&#x1F4C6; ${dateStr}</span>
+            </div>
+          </div>
+          <div class="alert-dday ${ddayClass(a.days)}">${ddayLabel(a.days)}</div>
+          <div class="alert-actions">
+            <a href="contract-detail.html?id=${a.contract_id}" class="btn btn-sm btn-primary">확인</a>
+            <button class="btn btn-sm btn-outline" onclick="dismissAlert('${a.id}', this)">해제</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function dismissAlert(id, btn) {
+    const row = btn.closest('.alert-row');
+    if (row) {
+      row.style.opacity = '0';
+      row.style.transform = 'translateX(20px)';
+      row.style.transition = 'all 0.3s ease';
+      setTimeout(() => {
+        row.remove();
+        showToast('알림이 해제되었습니다', 'info');
+        if (!document.querySelector('.alert-row')) renderAlerts();
+      }, 300);
+    }
+  }
+
+  // Chip 클릭 핸들러
+  document.querySelectorAll('#filterChips .chip').forEach(c => {
+    c.addEventListener('click', () => applyFilter(c.dataset.filter));
+  });
+
+  // Rules Grid
+  document.getElementById('rulesGrid').innerHTML = `
+    <div class="rule-item">
+      <div class="rule-item-head">
+        <span class="rule-item-dot urgent"></span>
+        <span class="rule-item-title">&#x1F4B0; 지불 임박 · 긴급</span>
+      </div>
+      <div class="rule-item-desc">결제 예정일 <strong>D-${ALERT_RULES.PAYMENT_URGENT_DAYS}</strong> 이내 또는 연체 시 긴급 알림 발생. 즉시 고객사에 연락하여 지불 확정이 필요합니다.</div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-item-head">
+        <span class="rule-item-dot warning"></span>
+        <span class="rule-item-title">&#x1F4B0; 지불 예정 · 경고</span>
+      </div>
+      <div class="rule-item-desc">결제 예정일 <strong>D-${ALERT_RULES.PAYMENT_WARN_DAYS}</strong> 이내 진입 시 경고 알림. 사전 안내 메일 발송이 권장됩니다.</div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-item-head">
+        <span class="rule-item-dot urgent"></span>
+        <span class="rule-item-title">&#x1F4C5; 계약 종료 임박 · 긴급</span>
+      </div>
+      <div class="rule-item-desc">계약 종료일 <strong>D-${ALERT_RULES.CONTRACT_END_URGENT_DAYS}</strong> 이내 진입 시 긴급 알림. 갱신 협상을 마무리해야 합니다.</div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-item-head">
+        <span class="rule-item-dot warning"></span>
+        <span class="rule-item-title">&#x1F4C5; 계약 종료 예정 · 경고</span>
+      </div>
+      <div class="rule-item-desc">계약 종료일 <strong>D-${ALERT_RULES.CONTRACT_END_WARN_DAYS}</strong> 이내 진입 시 경고 알림. 갱신 미팅 일정을 잡으세요.</div>
+    </div>
+  `;
+
+  // 초기 렌더
+  applyFilter(currentFilter);
+</script>
+</body>
+</html>

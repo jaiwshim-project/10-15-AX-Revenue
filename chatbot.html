@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG 챗봇 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .chat-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      height: calc(100vh - var(--header-h) - 64px);
+      min-height: 560px;
+    }
+    @media (max-width: 900px) {
+      .chat-wrap { grid-template-columns: 1fr; height: auto; }
+      .chat-side { display: none; }
+    }
+    .chat-side {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .chat-side-label { font-size: 0.68rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; padding: 0 4px; }
+    .chat-suggestion {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      background: var(--gray-50);
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 6px;
+      border: 1px solid transparent;
+    }
+    .chat-suggestion:hover { background: var(--primary-bg); color: var(--primary); border-color: rgba(79,70,229,0.2); }
+
+    .chat-main {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chat-avatar {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: #fff;
+    }
+    .chat-title { font-size: 0.95rem; font-weight: 700; }
+    .chat-sub { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
+
+    .chat-body {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: var(--gray-50);
+    }
+    .chat-msg {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .chat-msg.user { flex-direction: row-reverse; }
+    .chat-bubble {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    .chat-msg.assistant .chat-bubble {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-top-left-radius: 4px;
+      color: var(--text-primary);
+    }
+    .chat-msg.user .chat-bubble {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+    .chat-msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .chat-msg.assistant .chat-msg-avatar { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
+    .chat-msg.user .chat-msg-avatar { background: var(--gray-200); color: var(--text-secondary); }
+
+    .chat-sources {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--gray-200);
+      font-size: 0.7rem;
+      color: var(--text-tertiary);
+    }
+    .chat-source-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      margin: 2px 3px 2px 0;
+      background: var(--primary-bg);
+      color: var(--primary);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .chat-typing {
+      display: inline-flex; gap: 3px; align-items: center; padding: 4px 0;
+    }
+    .chat-typing span {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--text-tertiary);
+      animation: typing 1.4s infinite;
+    }
+    .chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+    .chat-input-bar {
+      padding: 14px 16px;
+      border-top: 1px solid var(--gray-100);
+      background: #fff;
+      display: flex; gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+    .chat-input:focus { outline: none; border-color: var(--primary); }
+    .chat-send-btn {
+      background: var(--primary);
+      color: #fff;
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+    .chat-send-btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <div class="chat-wrap">
+        <!-- Suggestions -->
+        <aside class="chat-side">
+          <div class="chat-side-label">추천 질문</div>
+          <button class="chat-suggestion" onclick="askQuick('다음 결제일이 가장 급한 계약은?')">&#x1F514; 다음 결제일이 가장 급한 계약은?</button>
+          <button class="chat-suggestion" onclick="askQuick('(주)한빛덴탈의 모든 계약을 알려줘')">&#x1F50D; 한빛덴탈의 모든 계약</button>
+          <button class="chat-suggestion" onclick="askQuick('이번 달 청구 예정 총액?')">&#x1F4B0; 이번 달 청구 예정 총액?</button>
+          <button class="chat-suggestion" onclick="askQuick('AX마케팅 카테고리 솔루션 목록')">&#x1F4E3; AX마케팅 솔루션 목록</button>
+          <button class="chat-suggestion" onclick="askQuick('계약 종료가 1개월 이내인 건?')">&#x1F4C5; 종료 임박 1개월 이내</button>
+          <button class="chat-suggestion" onclick="askQuick('가장 매출이 큰 고객사는?')">&#x1F3C6; 매출 Top 고객사</button>
+          <button class="chat-suggestion" onclick="askQuick('파이어 내비의 KPI 평균은?')">&#x1F4CA; 파이어 내비 KPI</button>
+
+          <div class="chat-side-label" style="margin-top: 20px;">Context</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); padding: 8px 12px; background: var(--gray-50); border-radius: 10px; line-height: 1.6;">
+            <strong>&#x1F4CA; 지식 베이스:</strong><br>
+            &bull; 계약 ${DemoData.contracts.length}건<br>
+            &bull; 고객 ${DemoData.customers.length}개<br>
+            &bull; 솔루션 ${DemoData.solutions.length}개<br>
+            &bull; 알림 실시간
+          </div>
+        </aside>
+
+        <!-- Chat -->
+        <section class="chat-main">
+          <div class="chat-header">
+            <div class="chat-avatar">&#x1F916;</div>
+            <div>
+              <div class="chat-title">AX Revenue Bot</div>
+              <div class="chat-sub">RAG · 계약/고객/KPI 실시간 질의응답</div>
+            </div>
+          </div>
+          <div class="chat-body" id="chatBody">
+            <div class="chat-msg assistant">
+              <div class="chat-msg-avatar">&#x1F916;</div>
+              <div class="chat-bubble">
+                안녕하세요! <strong>AX Revenue Bot</strong>입니다.<br>
+                계약, 지불 일정, KPI, 고객사 등에 대해 자연어로 물어보세요.<br><br>
+                예: <em>"다음 주 지불 예정 계약은?"</em>, <em>"AX덴탈 카테고리 매출"</em>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <input class="chat-input" id="chatInput" placeholder="질문을 입력하세요..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="chat-send-btn" onclick="sendMessage()" id="sendBtn">&#x27A4;</button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/alert-engine.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script src="js/ontology.js"></script>
+<script src="js/reasoner.js"></script>
+<script src="js/contract-parser.js"></script>
+<script src="js/harness.js"></script>
+<script>
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('chatbot');
+  document.getElementById('headerMount').outerHTML = renderHeader('AI 챗봇 (RAG)', '계약·KPI·알림 자연어 질의응답');
+
+  const CHAT_SYSTEM = `너는 AX Revenue OS의 어시스턴트다. 사용자의 질문에 대해 제공된 CONTEXT만 근거로 답한다.
+- 한국어로 간결하게 답변 (3-5문장).
+- 숫자는 ₩로 포맷.
+- 근거가 부족하면 "데이터에 없음"이라고 명시.
+- 표가 적절하면 마크다운 표 사용.`;
+
+  function buildContext() {
+    const today = getToday();
+    const contracts = DemoData.contracts.map(c => {
+      const cust = getCustomer(c.customer_id);
+      const sol = getSolution(c.solution_id);
+      const cat = getCategory(sol?.cat);
+      return {
+        id: c.id,
+        customer: cust?.name,
+        solution: sol?.name,
+        category: cat?.name_ko,
+        status: c.status,
+        start: c.start, end: c.end,
+        amount: c.amount, currency: 'KRW',
+        cycle: c.cycle,
+        next_payment: c.next,
+        days_to_end: daysUntil(c.end),
+        days_to_next_pay: c.next ? daysUntil(c.next) : null,
+      };
+    });
+    const alerts = computeAlerts(DemoData.contracts, today).slice(0, 10);
+    const rev = calcRevenueSummary(DemoData.contracts, today);
+    return { today: formatDate(today), contracts, alerts, revenue_summary: rev, solutions: DemoData.solutions.map(s => ({ name: s.name, category: getCategory(s.cat)?.name_ko, base_price: s.price })) };
+  }
+
+  function addMsg(role, text, sources = []) {
+    const body = document.getElementById('chatBody');
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + role;
+    const icon = role === 'user' ? '&#x1F464;' : '&#x1F916;';
+    const sourcesHtml = sources.length
+      ? `<div class="chat-sources">&#x1F4DA; 근거: ${sources.map(s => `<span class="chat-source-chip">${s}</span>`).join('')}</div>`
+      : '';
+    div.innerHTML = `
+      <div class="chat-msg-avatar">${icon}</div>
+      <div class="chat-bubble">${text}${sourcesHtml}</div>`;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function addTyping() {
+    const body = document.getElementById('chatBody');
+    const div = document.createElement('div');
+    div.className = 'chat-msg assistant'; div.id = 'typingIndicator';
+    div.innerHTML = `
+      <div class="chat-msg-avatar">&#x1F916;</div>
+      <div class="chat-bubble"><div class="chat-typing"><span></span><span></span><span></span></div></div>`;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+  function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    document.getElementById('sendBtn').disabled = true;
+
+    addMsg('user', q);
+    addTyping();
+
+    try {
+      let answer, sources = ['계약 DB', 'KPI 엔진'];
+
+      // 1) 온톨로지 결정적 쿼리 우선 시도
+      const ctxData = {
+        customers: DemoData.customers, contracts: DemoData.contracts,
+        solutions: DemoData.solutions, categories: DemoData.categories,
+      };
+      const ontQuery = await Harness.queryOntology(q, ctxData);
+      if (ontQuery.ok) {
+        answer = ontQuery.answer;
+        sources = ['🧬 온톨로지 그래프 쿼리'];
+      } else if (GeminiAPI.getKey()) {
+        // 2) Gemini full-context RAG
+        const ctx = buildContext();
+        answer = await GeminiAPI.chat(
+          `${CHAT_SYSTEM}\n\nCONTEXT:\n${JSON.stringify(ctx, null, 2)}\n\nQUESTION: ${q}`,
+          { model: 'gemini-2.0-flash', temperature: 0.3 }
+        );
+        sources = ['Gemini 2.0 Flash', '계약 DB'];
+      } else {
+        await new Promise(r => setTimeout(r, 500));
+        answer = localRagAnswer(q);
+        sources = ['로컬 RAG (Gemini 미연결)'];
+      }
+      removeTyping();
+      addMsg('assistant', answer.replace(/\n/g, '<br>'), sources);
+    } catch (err) {
+      removeTyping();
+      addMsg('assistant', '죄송합니다, 처리 중 오류: ' + err.message);
+    }
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+
+  function askQuick(q) {
+    document.getElementById('chatInput').value = q;
+    sendMessage();
+  }
+
+  // --- 로컬 RAG (Gemini 없을 때 간이 응답) ---
+  function localRagAnswer(q) {
+    const lower = q.toLowerCase();
+    const today = getToday();
+    const alerts = computeAlerts(DemoData.contracts, today);
+    const rev = calcRevenueSummary(DemoData.contracts, today);
+
+    // "다음 결제" / "급한 계약"
+    if (/(결제|지불|급한|임박|다음)/.test(q) && /(가장|제일|급|곧)/.test(q + '결제')) {
+      const urgent = alerts.find(a => a.type.startsWith('payment'));
+      if (urgent) {
+        return `가장 급한 결제: <strong>${urgent.title}</strong><br>${urgent.body}`;
+      }
+      return '현재 D-7 이내 지불 예정 계약이 없습니다.';
+    }
+    // 한빛덴탈
+    if (/한빛/.test(q)) {
+      const hanbit = DemoData.customers.find(c => c.name.includes('한빛'));
+      if (!hanbit) return '한빛덴탈 고객을 찾을 수 없습니다.';
+      const cs = DemoData.contracts.filter(c => c.customer_id === hanbit.id);
+      return `<strong>${hanbit.name}</strong>의 계약 ${cs.length}건:<br>` +
+        cs.map(c => `&bull; ${c.id} / ${getSolution(c.solution_id)?.name} / ${c.status} / ${formatCurrencyShort(c.amount)}`).join('<br>');
+    }
+    // 이번 달 청구
+    if (/(이번 ?달|월간|청구)/.test(q)) {
+      return `이번 달 청구 예정 총액: <strong>${formatCurrencyShort(rev.this_month_due)}</strong> (${rev.this_month_due_count}건)`;
+    }
+    // 카테고리 솔루션
+    for (const cat of DemoData.categories) {
+      if (q.includes(cat.name_ko) || q.includes(cat.code)) {
+        const sols = DemoData.solutions.filter(s => s.cat === cat.id);
+        return `<strong>${cat.name_ko}</strong> 카테고리 솔루션 ${sols.length}개:<br>` +
+          sols.map(s => `&bull; ${s.name} — ${s.tagline} (${formatCurrencyShort(s.price)}/월)`).join('<br>');
+      }
+    }
+    // 종료 임박
+    if (/(종료|만료)/.test(q)) {
+      const ending = alerts.filter(a => a.type === 'contract_ending');
+      if (!ending.length) return '1개월 이내 종료 예정 계약이 없습니다.';
+      return `종료 임박 ${ending.length}건:<br>` +
+        ending.map(a => `&bull; ${a.title} — ${a.body}`).join('<br>');
+    }
+    // 매출 Top
+    if (/(매출|큰 고객|top)/i.test(q)) {
+      const byCust = {};
+      DemoData.contracts.filter(c => c.status === 'active').forEach(c => {
+        byCust[c.customer_id] = (byCust[c.customer_id] || 0) + c.amount;
+      });
+      const sorted = Object.entries(byCust).sort((a,b) => b[1] - a[1]).slice(0, 3);
+      return '매출 기준 Top 3 고객사:<br>' +
+        sorted.map(([cid, amt], i) => `${i+1}. <strong>${getCustomer(Number(cid))?.name}</strong> — ${formatCurrencyShort(amt)}`).join('<br>');
+    }
+    // KPI 질문
+    for (const sol of DemoData.solutions) {
+      if (q.includes(sol.name)) {
+        const raw = getDemoRawForCategory(sol.cat);
+        const result = evaluateSolutionKpi(sol, raw);
+        return `<strong>${sol.name}</strong> KPI (${getCategory(sol.cat).name_ko}):<br>` +
+          Object.entries(result.kpis).map(([k, m]) => {
+            const val = m.unit === '%' ? (m.value*100).toFixed(1)+'%'
+                      : m.unit === '원' ? formatCurrencyShort(m.value)
+                      : m.value;
+            return `&bull; ${m.label}: <strong>${val}</strong> (${m.status === 'green' ? '🟢 목표 달성' : m.status === 'yellow' ? '🟡 근접' : '🔴 미달'})`;
+          }).join('<br>') + `<br>종합 점수: <strong>${result.overall.score}/100</strong>`;
+      }
+    }
+    // Fallback
+    return `질문: "${q}"<br>현재 로컬 RAG 모드 — Gemini API 연결 시 더 정확한 답변 가능.<br>추천 질문을 참고하거나 Gemini API 키를 설정해주세요.`;
+  }
+</script>
+</body>
+</html>

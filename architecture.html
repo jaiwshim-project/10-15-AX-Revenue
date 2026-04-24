@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>시스템 구조도 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .arch-wrap { max-width: 1200px; margin: 0 auto; }
+    .arch-intro {
+      padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(79,70,229,0.06), rgba(16,185,129,0.06));
+      border: 1px solid rgba(79,70,229,0.15);
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+    }
+    .arch-svg-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 30px 20px;
+      overflow-x: auto;
+    }
+    .arch-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 16px 24px;
+      background: var(--gray-50);
+      border-radius: var(--radius-md);
+      margin-top: 20px;
+      font-size: 0.8125rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+    svg text { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .node-label { font-size: 12px; font-weight: 600; fill: #0F172A; }
+    .node-sub { font-size: 10px; fill: #64748B; }
+    .layer-label { font-size: 13px; font-weight: 700; fill: #0F172A; letter-spacing: 0.05em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <div class="arch-wrap">
+        <div class="arch-intro">
+          <h3 style="margin-bottom: 6px;">&#x1F5FA; 시스템 아키텍처 (OSH 통합)</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">
+            AX Revenue OS v1.1은 <strong>Ontology-Supervised Harness</strong> 5-Tier 아키텍처입니다:
+            UI Layer(14 pages) → Harness(Gemini 호출·검증·재시도) → <strong style="color:var(--accent-dark);">Ontology Layer(Classes·Relations·Constraints·Rules)</strong> → Business Logic(KPI/Alert 엔진) → Data Access(Supabase) → External.
+            온톨로지가 AI 출력물을 결정적으로 검증하여 환각을 차단합니다.
+          </p>
+        </div>
+
+        <div class="arch-svg-card">
+          <svg viewBox="0 0 1100 760" width="100%" style="min-width: 900px;">
+            <!-- Background layers -->
+            <rect x="20" y="30" width="1060" height="130" rx="12" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+            <text x="40" y="55" class="layer-label" fill="#4F46E5">1. UI Layer — 13 HTML Pages</text>
+
+            <rect x="20" y="190" width="1060" height="130" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+            <text x="40" y="215" class="layer-label" fill="#059669">2. Business Logic — JS Engines</text>
+
+            <rect x="20" y="350" width="1060" height="110" rx="12" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1"/>
+            <text x="40" y="375" class="layer-label" fill="#92400E">3. Data Access — Supabase Client + Storage</text>
+
+            <rect x="20" y="490" width="1060" height="120" rx="12" fill="#FEE2E2" stroke="#FECACA" stroke-width="1"/>
+            <text x="40" y="515" class="layer-label" fill="#991B1B">4. External Services — Gemini + Supabase Cloud</text>
+
+            <!-- UI Layer nodes (Row 1: 4 cards) -->
+            <g>
+              <rect x="40" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="105" y="95" text-anchor="middle" class="node-label">Dashboard</text>
+              <text x="105" y="112" text-anchor="middle" class="node-sub">대시보드</text>
+              <text x="105" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">MRR · KPI · 알림</text>
+
+              <rect x="185" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="250" y="95" text-anchor="middle" class="node-label">Contracts</text>
+              <text x="250" y="112" text-anchor="middle" class="node-sub">계약 목록/상세</text>
+              <text x="250" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">검색 · 필터 · CRUD</text>
+
+              <rect x="330" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="395" y="95" text-anchor="middle" class="node-label">Upload</text>
+              <text x="395" y="112" text-anchor="middle" class="node-sub">계약서 업로드</text>
+              <text x="395" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">3단계 Wizard</text>
+
+              <rect x="475" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="540" y="95" text-anchor="middle" class="node-label">Solutions</text>
+              <text x="540" y="112" text-anchor="middle" class="node-sub">솔루션 카탈로그</text>
+              <text x="540" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">8개 솔루션 × 4 Cat</text>
+
+              <rect x="620" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="685" y="95" text-anchor="middle" class="node-label">Alerts</text>
+              <text x="685" y="112" text-anchor="middle" class="node-sub">알림 센터</text>
+              <text x="685" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">D-7 / D-30</text>
+
+              <rect x="765" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="830" y="95" text-anchor="middle" class="node-label">Analytics</text>
+              <text x="830" y="112" text-anchor="middle" class="node-sub">분석 리포트</text>
+              <text x="830" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">트렌드 · Top 5</text>
+
+              <rect x="910" y="70" width="130" height="72" rx="8" fill="#FFF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="975" y="95" text-anchor="middle" class="node-label">AI Advisor</text>
+              <text x="975" y="112" text-anchor="middle" class="node-sub">+ Chatbot + Manual</text>
+              <text x="975" y="128" text-anchor="middle" class="node-sub" style="font-size:9px;">전략 · RAG · Docs</text>
+            </g>
+
+            <!-- Business Logic (Row 2) -->
+            <g>
+              <rect x="40" y="230" width="180" height="72" rx="8" fill="#FFF" stroke="#10B981" stroke-width="1.5"/>
+              <text x="130" y="255" text-anchor="middle" class="node-label">kpi-engine.js</text>
+              <text x="130" y="272" text-anchor="middle" class="node-sub">KPI 16개 공식</text>
+              <text x="130" y="288" text-anchor="middle" class="node-sub" style="font-size:9px;">evaluateSolutionKpi()</text>
+
+              <rect x="240" y="230" width="180" height="72" rx="8" fill="#FFF" stroke="#10B981" stroke-width="1.5"/>
+              <text x="330" y="255" text-anchor="middle" class="node-label">alert-engine.js</text>
+              <text x="330" y="272" text-anchor="middle" class="node-sub">알림 계산 엔진</text>
+              <text x="330" y="288" text-anchor="middle" class="node-sub" style="font-size:9px;">computeAlerts() · D-7</text>
+
+              <rect x="440" y="230" width="180" height="72" rx="8" fill="#FFF" stroke="#10B981" stroke-width="1.5"/>
+              <text x="530" y="255" text-anchor="middle" class="node-label">contract-parser.js</text>
+              <text x="530" y="272" text-anchor="middle" class="node-sub">AI 계약서 파싱</text>
+              <text x="530" y="288" text-anchor="middle" class="node-sub" style="font-size:9px;">Gemini 1.5 Pro</text>
+
+              <rect x="640" y="230" width="180" height="72" rx="8" fill="#FFF" stroke="#10B981" stroke-width="1.5"/>
+              <text x="730" y="255" text-anchor="middle" class="node-label">common.js</text>
+              <text x="730" y="272" text-anchor="middle" class="node-sub">Sidebar / Toast / Gemini</text>
+              <text x="730" y="288" text-anchor="middle" class="node-sub" style="font-size:9px;">Store · Formatter</text>
+
+              <rect x="840" y="230" width="200" height="72" rx="8" fill="#FFF" stroke="#10B981" stroke-width="1.5"/>
+              <text x="940" y="255" text-anchor="middle" class="node-label">common.css</text>
+              <text x="940" y="272" text-anchor="middle" class="node-sub">Design Tokens · 반응형</text>
+              <text x="940" y="288" text-anchor="middle" class="node-sub" style="font-size:9px;">Indigo × Emerald</text>
+            </g>
+
+            <!-- Data Access (Row 3) -->
+            <g>
+              <rect x="40" y="390" width="220" height="52" rx="8" fill="#FFF" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="150" y="413" text-anchor="middle" class="node-label">supabase.js</text>
+              <text x="150" y="430" text-anchor="middle" class="node-sub">CRUD client (7 entities)</text>
+
+              <rect x="280" y="390" width="190" height="52" rx="8" fill="#FFF" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="375" y="413" text-anchor="middle" class="node-label">Storage Upload</text>
+              <text x="375" y="430" text-anchor="middle" class="node-sub">계약서 파일 (PDF/IMG)</text>
+
+              <rect x="490" y="390" width="200" height="52" rx="8" fill="#FFF" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="590" y="413" text-anchor="middle" class="node-label">localStorage (Store)</text>
+              <text x="590" y="430" text-anchor="middle" class="node-sub">API Keys · Drafts · Config</text>
+
+              <rect x="710" y="390" width="190" height="52" rx="8" fill="#FFF" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="805" y="413" text-anchor="middle" class="node-label">DemoData (fallback)</text>
+              <text x="805" y="430" text-anchor="middle" class="node-sub">7 contracts · 6 customers</text>
+            </g>
+
+            <!-- External (Row 4) -->
+            <g>
+              <rect x="80" y="530" width="220" height="60" rx="8" fill="#FFF" stroke="#EF4444" stroke-width="1.5"/>
+              <text x="190" y="555" text-anchor="middle" class="node-label">Gemini API</text>
+              <text x="190" y="572" text-anchor="middle" class="node-sub">1.5 Pro (파싱) · 2.0 Flash (챗봇)</text>
+              <text x="190" y="585" text-anchor="middle" class="node-sub" style="font-size:9px;">Google AI Studio</text>
+
+              <rect x="380" y="530" width="200" height="60" rx="8" fill="#FFF" stroke="#EF4444" stroke-width="1.5"/>
+              <text x="480" y="555" text-anchor="middle" class="node-label">Supabase Cloud</text>
+              <text x="480" y="572" text-anchor="middle" class="node-sub">PostgreSQL + Auth + Storage</text>
+              <text x="480" y="585" text-anchor="middle" class="node-sub" style="font-size:9px;">RLS · Edge Functions</text>
+
+              <rect x="640" y="530" width="220" height="60" rx="8" fill="#FFF" stroke="#EF4444" stroke-width="1.5"/>
+              <text x="750" y="555" text-anchor="middle" class="node-label">pgvector (Optional)</text>
+              <text x="750" y="572" text-anchor="middle" class="node-sub">RAG Embeddings</text>
+              <text x="750" y="585" text-anchor="middle" class="node-sub" style="font-size:9px;">768 dim Gemini Emb.</text>
+            </g>
+
+            <!-- Arrows between layers -->
+            <g stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+              <path d="M 550 160 L 550 225"/>
+              <path d="M 550 310 L 550 385"/>
+              <path d="M 550 450 L 550 525"/>
+            </g>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8"/>
+              </marker>
+            </defs>
+
+            <!-- Legend @ bottom -->
+            <g transform="translate(40, 640)">
+              <text x="0" y="0" class="layer-label">&#x1F504; Data Flow</text>
+              <text x="0" y="22" class="node-sub">• UI Layer invokes Business Logic (kpi-engine, alert-engine, contract-parser)</text>
+              <text x="0" y="38" class="node-sub">• Business Logic calls Data Access (supabase.js / localStorage / DemoData fallback)</text>
+              <text x="0" y="54" class="node-sub">• Data Access communicates with External services (Gemini, Supabase Cloud)</text>
+              <text x="0" y="70" class="node-sub">• Ex: Upload → contract-parser.js → Gemini API → supabase.js → Supabase Cloud → DB</text>
+              <text x="0" y="90" class="node-sub" style="font-weight:600; fill:#4F46E5;">📍 현재 13개 HTML + 5개 JS + 1개 CSS + 1개 SQL 스키마로 전체 플랫폼 구성</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="arch-legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:#EEF2FF; border:1px solid #C7D2FE;"></div>UI Layer (사용자 인터페이스)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#ECFDF5; border:1px solid #A7F3D0;"></div>Business Logic (비즈니스 로직)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#FEF3C7; border:1px solid #FDE68A;"></div>Data Access (데이터 접근)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#FEE2E2; border:1px solid #FECACA;"></div>External Services (외부 서비스)</div>
+        </div>
+
+        <!-- Entity Relationship Diagram -->
+        <div class="arch-svg-card" style="margin-top: 24px;">
+          <h3 style="margin-bottom: 18px;">&#x1F5C4; 데이터 모델 (ERD)</h3>
+          <svg viewBox="0 0 1100 460" width="100%" style="min-width: 900px;">
+            <!-- categories -->
+            <g>
+              <rect x="30" y="30" width="180" height="120" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="120" y="55" text-anchor="middle" class="node-label" style="fill:#4F46E5;">categories</text>
+              <line x1="40" y1="65" x2="200" y2="65" stroke="#C7D2FE"/>
+              <text x="48" y="82" class="node-sub">id (PK)</text>
+              <text x="48" y="98" class="node-sub">code, name_ko</text>
+              <text x="48" y="114" class="node-sub">color_hex, icon</text>
+              <text x="48" y="130" class="node-sub">display_order, is_active</text>
+            </g>
+            <!-- solutions -->
+            <g>
+              <rect x="260" y="30" width="180" height="150" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+              <text x="350" y="55" text-anchor="middle" class="node-label" style="fill:#4F46E5;">solutions</text>
+              <line x1="270" y1="65" x2="430" y2="65" stroke="#C7D2FE"/>
+              <text x="278" y="82" class="node-sub">id (PK)</text>
+              <text x="278" y="98" class="node-sub">category_id (FK)</text>
+              <text x="278" y="114" class="node-sub">code, name, tagline</text>
+              <text x="278" y="130" class="node-sub">base_price, pricing_model</text>
+              <text x="278" y="146" class="node-sub">kpi_config (JSONB)</text>
+            </g>
+            <!-- customers -->
+            <g>
+              <rect x="30" y="260" width="180" height="150" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+              <text x="120" y="285" text-anchor="middle" class="node-label" style="fill:#059669;">customers</text>
+              <line x1="40" y1="295" x2="200" y2="295" stroke="#A7F3D0"/>
+              <text x="48" y="312" class="node-sub">id (PK)</text>
+              <text x="48" y="328" class="node-sub">company_name</text>
+              <text x="48" y="344" class="node-sub">representative, contact</text>
+              <text x="48" y="360" class="node-sub">industry, size</text>
+              <text x="48" y="376" class="node-sub">memo</text>
+            </g>
+            <!-- contracts -->
+            <g>
+              <rect x="470" y="180" width="220" height="220" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+              <text x="580" y="205" text-anchor="middle" class="node-label" style="fill:#92400E;">contracts ★</text>
+              <line x1="480" y1="215" x2="680" y2="215" stroke="#FDE68A"/>
+              <text x="488" y="232" class="node-sub">id (PK) · contract_no</text>
+              <text x="488" y="248" class="node-sub">customer_id (FK)</text>
+              <text x="488" y="264" class="node-sub">solution_id (FK)</text>
+              <text x="488" y="280" class="node-sub">status · stage</text>
+              <text x="488" y="296" class="node-sub">start_date · end_date</text>
+              <text x="488" y="312" class="node-sub">total_amount · currency</text>
+              <text x="488" y="328" class="node-sub">payment_cycle · payment_day</text>
+              <text x="488" y="344" class="node-sub">next_payment_date</text>
+              <text x="488" y="360" class="node-sub">auto_renewal · file_url</text>
+              <text x="488" y="376" class="node-sub">parsed_data (JSONB)</text>
+            </g>
+            <!-- payments -->
+            <g>
+              <rect x="750" y="30" width="180" height="120" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+              <text x="840" y="55" text-anchor="middle" class="node-label" style="fill:#059669;">payments</text>
+              <line x1="760" y1="65" x2="920" y2="65" stroke="#A7F3D0"/>
+              <text x="768" y="82" class="node-sub">contract_id (FK)</text>
+              <text x="768" y="98" class="node-sub">due_date · paid_date</text>
+              <text x="768" y="114" class="node-sub">amount · status</text>
+              <text x="768" y="130" class="node-sub">invoice_no</text>
+            </g>
+            <!-- kpi_metrics -->
+            <g>
+              <rect x="750" y="170" width="180" height="120" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+              <text x="840" y="195" text-anchor="middle" class="node-label" style="fill:#059669;">kpi_metrics</text>
+              <line x1="760" y1="205" x2="920" y2="205" stroke="#A7F3D0"/>
+              <text x="768" y="222" class="node-sub">solution_id (FK)</text>
+              <text x="768" y="238" class="node-sub">customer_id (FK)</text>
+              <text x="768" y="254" class="node-sub">period_month</text>
+              <text x="768" y="270" class="node-sub">metrics (JSONB)</text>
+            </g>
+            <!-- alerts -->
+            <g>
+              <rect x="750" y="310" width="180" height="100" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+              <text x="840" y="335" text-anchor="middle" class="node-label" style="fill:#991B1B;">alerts</text>
+              <line x1="760" y1="345" x2="920" y2="345" stroke="#FECACA"/>
+              <text x="768" y="362" class="node-sub">contract_id (FK)</text>
+              <text x="768" y="378" class="node-sub">type · severity</text>
+              <text x="768" y="394" class="node-sub">is_read · is_dismissed</text>
+            </g>
+
+            <!-- Relations -->
+            <g stroke="#64748B" stroke-width="1.5" fill="none">
+              <path d="M 210 90 L 260 90"/>
+              <path d="M 440 130 L 540 180"/>
+              <path d="M 210 320 L 470 290"/>
+              <path d="M 690 240 L 750 90"/>
+              <path d="M 690 290 L 750 230"/>
+              <path d="M 690 350 L 750 360"/>
+            </g>
+            <!-- relation labels -->
+            <text x="225" y="85" class="node-sub" style="font-size:9px;">1:N</text>
+            <text x="475" y="155" class="node-sub" style="font-size:9px;">1:N</text>
+            <text x="335" y="298" class="node-sub" style="font-size:9px;">1:N</text>
+            <text x="710" y="155" class="node-sub" style="font-size:9px;">1:N</text>
+            <text x="710" y="265" class="node-sub" style="font-size:9px;">1:N</text>
+            <text x="710" y="375" class="node-sub" style="font-size:9px;">1:N</text>
+          </svg>
+        </div>
+
+        <!-- OSH Stack -->
+        <div class="arch-svg-card" style="margin-top: 24px;">
+          <h3 style="margin-bottom: 14px;">&#x1F9EC; OSH Stack (Ontology-Supervised Harness)</h3>
+          <svg viewBox="0 0 1000 380" width="100%" style="min-width: 720px;">
+            <!-- UI -->
+            <rect x="20" y="20" width="960" height="50" rx="8" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.5"/>
+            <text x="40" y="50" style="font-size:13px; font-weight:800; fill:#4F46E5;">① UI Layer (14 HTML Pages)</text>
+            <text x="520" y="50" style="font-size:11px; fill:#64748B;">index · dashboard · contracts · upload · solutions · alerts · analytics · advisor · chatbot · ontology · manual · architecture</text>
+
+            <!-- Harness -->
+            <rect x="20" y="90" width="960" height="60" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="40" y="118" style="font-size:13px; font-weight:800; fill:#92400E;">② Harness Layer — harness.js · common.js · contract-parser.js</text>
+            <text x="40" y="138" style="font-size:11px; fill:#64748B;">Gemini 호출 · 자동 재시도(max 2) · 폴백 · 온톨로지 검증 통과 시에만 결과 반환</text>
+
+            <!-- Ontology -->
+            <rect x="20" y="170" width="960" height="70" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+            <text x="40" y="198" style="font-size:13px; font-weight:800; fill:#059669;">③ Ontology Layer ★ — ontology.js · reasoner.js</text>
+            <text x="40" y="218" style="font-size:11px; fill:#64748B;">7 Classes · 8 Relations · 15+ Constraints · 4 Rules (R1:지불임박, R2:편중, R3:업셀, R4:이탈)</text>
+            <text x="40" y="233" style="font-size:10px; fill:#059669; font-style:italic;">"AI가 여기서 정의된 구조를 벗어날 수 없다"</text>
+
+            <!-- Business Logic -->
+            <rect x="20" y="260" width="960" height="50" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="40" y="290" style="font-size:13px; font-weight:800; fill:#0369A1;">④ Business Logic — kpi-engine.js · alert-engine.js</text>
+
+            <!-- Data -->
+            <rect x="20" y="330" width="960" height="40" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+            <text x="40" y="356" style="font-size:13px; font-weight:800; fill:#334155;">⑤ Data Access — supabase.js / sql/schema.sql</text>
+
+            <g stroke="#64748B" stroke-width="1.5" fill="none" marker-end="url(#arr2)">
+              <path d="M 500 70 L 500 88"/>
+              <path d="M 500 150 L 500 168"/>
+              <path d="M 500 240 L 500 258"/>
+              <path d="M 500 310 L 500 328"/>
+            </g>
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- File Structure Tree -->
+        <div class="arch-svg-card" style="margin-top: 24px;">
+          <h3 style="margin-bottom: 12px;">&#x1F4C1; 프로젝트 구조 (v1.1)</h3>
+          <pre style="font-family: 'Consolas', 'Menlo', monospace; font-size: 0.8125rem; line-height: 1.7; color: var(--text-primary); margin: 0; white-space: pre-wrap;">
+AX Revenue OS/
+├── index.html              📍 랜딩
+├── dashboard.html          📊 종합 대시보드
+├── contracts.html          📄 계약 목록
+├── contract-detail.html    📋 계약 상세
+├── contract-upload.html    📤 계약서 업로드 (AI 파싱 × 온톨로지 검증)
+├── solutions.html          🧩 솔루션 카탈로그
+├── solution-detail.html    🔍 솔루션 상세
+├── alerts.html             🔔 알림 센터 (+ Reasoner 규칙 알림)
+├── analytics.html          📈 분석 리포트
+├── ai-advisor.html         🤖 AI 전략 어드바이저 (Harness-supervised)
+├── chatbot.html            💬 RAG 챗봇 (온톨로지 쿼리 우선)
+├── <strong style="color:var(--accent-dark);">ontology.html           🧬 온톨로지 × 하네스 (NEW v1.1)</strong>
+├── manual.html             📖 사용 매뉴얼
+├── architecture.html       🗺️ 시스템 구조도 (현재)
+│
+├── css/
+│   └── common.css          🎨 Design Tokens + 반응형
+│
+├── js/
+│   ├── common.js           🔧 Sidebar / Gemini / Store / Format
+│   ├── supabase.js         🗄️ DB Client
+│   ├── kpi-engine.js       📊 16개 KPI 포뮬러
+│   ├── alert-engine.js     🔔 D-7/D-30 알림 계산
+│   ├── contract-parser.js  🤖 Gemini 파싱 + 프롬프트
+│   ├── <strong style="color:var(--accent-dark);">ontology.js          🧬 Classes · Relations · Constraints (NEW)</strong>
+│   ├── <strong style="color:var(--accent-dark);">reasoner.js          ⚡ R1~R4 추론 규칙 엔진 (NEW)</strong>
+│   └── <strong style="color:var(--accent-dark);">harness.js           🛡️ Gemini × Ontology 브릿지 (NEW)</strong>
+│
+├── sql/
+│   └── schema.sql          💾 9개 테이블 + Seed
+│
+└── assets/                 🖼️ 로고 · 이미지</pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('architecture');
+  document.getElementById('headerMount').outerHTML = renderHeader('시스템 구조도', 'Architecture · ERD · File Tree');
+</script>
+</body>
+</html>

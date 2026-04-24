@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계약 관리 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin: 18px 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-width: 64px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+    .search-wrap input {
+      padding-left: 38px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      color: var(--text-tertiary);
+    }
+    .sort-select {
+      max-width: 180px;
+    }
+
+    .contract-table th,
+    .contract-table td {
+      white-space: nowrap;
+    }
+    .contract-table tr {
+      cursor: pointer;
+      transition: background var(--duration) var(--ease);
+    }
+    .contract-row-id {
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .contract-row-customer {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .contract-row-customer-sub {
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .contract-row-amount {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-state {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+    .empty-state-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    /* 모바일 카드형 */
+    .contract-cards { display: none; }
+    .contract-card-item {
+      background: var(--surface);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: box-shadow var(--duration) var(--ease);
+    }
+    .contract-card-item:hover { box-shadow: var(--shadow-md); }
+    .cc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .cc-id { font-family: 'Menlo', 'Consolas', monospace; font-size: 0.75rem; font-weight: 700; color: var(--primary); }
+    .cc-name { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+    .cc-sub { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
+    .cc-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 0.8125rem; }
+    .cc-meta-item { display: flex; flex-direction: column; }
+    .cc-meta-label { font-size: 0.68rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .cc-meta-value { font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+
+    @media (max-width: 768px) {
+      .table-wrap { display: none; }
+      .contract-cards { display: block; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- 상단 요약 KPI -->
+      <div class="kpi-grid" id="summaryGrid"></div>
+
+      <!-- 필터 바 -->
+      <div class="filter-bar">
+        <div class="filter-row">
+          <div class="search-wrap">
+            <span class="search-icon">&#x1F50D;</span>
+            <input id="searchInput" class="form-input" type="text" placeholder="계약번호, 고객사, 솔루션 검색...">
+          </div>
+          <select id="sortSelect" class="form-select sort-select">
+            <option value="recent">최신순</option>
+            <option value="amount">금액순</option>
+            <option value="end">종료일순</option>
+          </select>
+          <a href="contract-upload.html" class="btn btn-primary"><span>&#x1F4E4;</span> 계약서 업로드</a>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">상태</span>
+          <div class="chip-row" id="statusChips">
+            <span class="chip active" data-status="all">전체</span>
+            <span class="chip" data-status="active">활성</span>
+            <span class="chip" data-status="draft">초안</span>
+            <span class="chip" data-status="ended">종료</span>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">카테고리</span>
+          <div class="chip-row" id="categoryChips">
+            <span class="chip active" data-cat="0">전체</span>
+            <span class="chip" data-cat="1">AX비즈</span>
+            <span class="chip" data-cat="2">AX덴탈</span>
+            <span class="chip" data-cat="3">AX마케팅</span>
+            <span class="chip" data-cat="4">AX에듀</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 테이블 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">&#x1F4C4; 계약 목록 <span id="countBadge" class="badge badge-gray" style="margin-left:8px;"></span></div>
+        </div>
+        <div class="table-wrap">
+          <table class="contract-table">
+            <thead>
+              <tr>
+                <th>계약번호</th>
+                <th>고객사</th>
+                <th>솔루션</th>
+                <th>상태</th>
+                <th>시작일</th>
+                <th>종료일</th>
+                <th>금액</th>
+                <th>다음 결제</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="contractTableBody"></tbody>
+          </table>
+        </div>
+        <div class="contract-cards" id="contractCards"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/alert-engine.js"></script>
+<script>
+  // Sidebar + Header
+  const urgentCount = computeAlerts(DemoData.contracts).filter(a => a.severity === 'urgent').length;
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('contracts', urgentCount);
+  document.getElementById('headerMount').outerHTML = renderHeader('계약 관리', '전체 계약 목록 · 검색 · 필터');
+
+  // State
+  const state = {
+    status: 'all',
+    category: 0,
+    search: '',
+    sort: 'recent',
+  };
+
+  function statusPillClass(status) {
+    return { active: 'status-active', draft: 'status-draft', ended: 'status-ended', cancelled: 'status-cancelled' }[status] || 'status-draft';
+  }
+  function statusLabel(status) {
+    return { active: '활성', draft: '초안', ended: '종료', cancelled: '취소' }[status] || status;
+  }
+
+  // 상단 요약
+  function renderSummary() {
+    const all = DemoData.contracts;
+    const cnt = {
+      total: all.length,
+      active: all.filter(c => c.status === 'active').length,
+      draft: all.filter(c => c.status === 'draft').length,
+      ended: all.filter(c => c.status === 'ended').length,
+    };
+    document.getElementById('summaryGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">&#x1F4C4;</span> 전체 계약</div>
+        <div class="kpi-value">${cnt.total}<span class="kpi-value-sub">건</span></div>
+        <span class="kpi-foot">모든 상태 포함</span>
+      </div>
+      <div class="kpi-card kpi-accent">
+        <div class="kpi-label"><span class="kpi-icon">&#x2705;</span> 활성</div>
+        <div class="kpi-value">${cnt.active}<span class="kpi-value-sub">건</span></div>
+        <span class="kpi-change up">&#x25B2; 운영중</span>
+      </div>
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-label"><span class="kpi-icon">&#x1F4DD;</span> 초안</div>
+        <div class="kpi-value">${cnt.draft}<span class="kpi-value-sub">건</span></div>
+        <span class="kpi-foot">협상/서명 대기</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">&#x1F4E6;</span> 종료</div>
+        <div class="kpi-value">${cnt.ended}<span class="kpi-value-sub">건</span></div>
+        <span class="kpi-foot">갱신 협상 대상</span>
+      </div>
+    `;
+  }
+
+  // 필터/정렬
+  function applyFilters() {
+    let list = [...DemoData.contracts];
+    if (state.status !== 'all') list = list.filter(c => c.status === state.status);
+    if (state.category !== 0) list = list.filter(c => {
+      const sol = getSolution(c.solution_id);
+      return sol && sol.cat === state.category;
+    });
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      list = list.filter(c => {
+        const cust = getCustomer(c.customer_id);
+        const sol = getSolution(c.solution_id);
+        return c.id.toLowerCase().includes(q)
+          || (cust && cust.name.toLowerCase().includes(q))
+          || (sol && sol.name.toLowerCase().includes(q));
+      });
+    }
+    if (state.sort === 'amount') list.sort((a, b) => b.amount - a.amount);
+    else if (state.sort === 'end') list.sort((a, b) => new Date(a.end) - new Date(b.end));
+    else list.sort((a, b) => b.id.localeCompare(a.id));
+    return list;
+  }
+
+  // 렌더
+  function renderTable() {
+    const list = applyFilters();
+    document.getElementById('countBadge').textContent = list.length + '건';
+
+    const tbody = document.getElementById('contractTableBody');
+    const cards = document.getElementById('contractCards');
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-state-icon">&#x1F4ED;</div><div>조건에 맞는 계약이 없습니다.</div></div></td></tr>`;
+      cards.innerHTML = `<div class="empty-state"><div class="empty-state-icon">&#x1F4ED;</div><div>조건에 맞는 계약이 없습니다.</div></div>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(c => {
+      const cust = getCustomer(c.customer_id) || { name: '-' };
+      const sol = getSolution(c.solution_id) || { name: '-', cat: 0 };
+      const cat = getCategory(sol.cat);
+      const dDays = c.next ? daysUntil(c.next) : null;
+      return `
+        <tr onclick="goToDetail('${c.id}')">
+          <td><span class="contract-row-id">${c.id}</span></td>
+          <td>
+            <div class="contract-row-customer">${cust.name}</div>
+            <div class="contract-row-customer-sub">${cust.industry || ''}</div>
+          </td>
+          <td>
+            <span class="badge ${categoryBadgeClass(sol.cat)}">${cat ? cat.name_ko : '-'}</span>
+            <span style="margin-left:6px; font-weight:500;">${sol.name}</span>
+          </td>
+          <td><span class="status-pill ${statusPillClass(c.status)}">${statusLabel(c.status)}</span></td>
+          <td>${formatDate(c.start)}</td>
+          <td>${formatDate(c.end)}</td>
+          <td class="contract-row-amount">${formatCurrencyShort(c.amount)}</td>
+          <td>${c.next ? `<span class="timeline-dday ${ddayClass(dDays)}">${ddayLabel(dDays)}</span> <span style="font-size:0.72rem; color:var(--text-tertiary); margin-left:4px;">${formatDate(c.next)}</span>` : '<span style="color:var(--text-tertiary); font-size:0.8125rem;">-</span>'}</td>
+          <td><a href="contract-detail.html?id=${c.id}" onclick="event.stopPropagation()" class="btn btn-sm btn-outline">상세 →</a></td>
+        </tr>
+      `;
+    }).join('');
+
+    cards.innerHTML = list.map(c => {
+      const cust = getCustomer(c.customer_id) || { name: '-' };
+      const sol = getSolution(c.solution_id) || { name: '-', cat: 0 };
+      const cat = getCategory(sol.cat);
+      const dDays = c.next ? daysUntil(c.next) : null;
+      return `
+        <div class="contract-card-item" onclick="goToDetail('${c.id}')">
+          <div class="cc-top">
+            <div>
+              <div class="cc-id">${c.id}</div>
+              <div class="cc-name">${cust.name}</div>
+              <div class="cc-sub">${sol.name}</div>
+            </div>
+            <span class="status-pill ${statusPillClass(c.status)}">${statusLabel(c.status)}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge ${categoryBadgeClass(sol.cat)}">${cat ? cat.name_ko : '-'}</span>
+            ${c.next ? `<span class="timeline-dday ${ddayClass(dDays)}">${ddayLabel(dDays)}</span>` : ''}
+          </div>
+          <div class="cc-meta">
+            <div class="cc-meta-item"><span class="cc-meta-label">시작</span><span class="cc-meta-value">${formatDate(c.start)}</span></div>
+            <div class="cc-meta-item"><span class="cc-meta-label">종료</span><span class="cc-meta-value">${formatDate(c.end)}</span></div>
+            <div class="cc-meta-item"><span class="cc-meta-label">금액</span><span class="cc-meta-value">${formatCurrencyShort(c.amount)}</span></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function goToDetail(id) {
+    window.location.href = `contract-detail.html?id=${id}`;
+  }
+
+  // 이벤트 바인딩
+  document.getElementById('statusChips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    state.status = chip.dataset.status;
+    renderTable();
+  });
+  document.getElementById('categoryChips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    state.category = Number(chip.dataset.cat);
+    renderTable();
+  });
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.search = e.target.value.trim();
+    renderTable();
+  });
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    state.sort = e.target.value;
+    renderTable();
+  });
+
+  // 초기 렌더
+  renderSummary();
+  renderTable();
+</script>
+</body>
+</html>

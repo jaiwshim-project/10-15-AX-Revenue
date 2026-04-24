@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>솔루션 상세 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .sol-hero {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .sol-hero-stripe {
+      height: 6px;
+      width: 100%;
+    }
+    .sol-hero-body {
+      padding: 28px 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .sol-hero-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .sol-hero-info {
+      flex: 1;
+      min-width: 240px;
+    }
+    .sol-hero-name {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+    .sol-hero-tagline {
+      font-size: 0.95rem;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+    .sol-hero-price {
+      text-align: right;
+      min-width: 180px;
+    }
+    .sol-hero-price-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .sol-hero-price-num {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+    }
+    .sol-hero-price-cycle {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+    }
+    .sol-hero-actions {
+      padding: 18px 32px;
+      background: var(--gray-50);
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .kpi-gauge {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-gauge::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .kpi-gauge.green::before { background: var(--kpi-green); }
+    .kpi-gauge.yellow::before { background: var(--kpi-yellow); }
+    .kpi-gauge.red::before { background: var(--kpi-red); }
+
+    .kpi-gauge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .kpi-gauge-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .kpi-gauge-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin: 4px 0;
+    }
+    .kpi-gauge-target {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+    .kpi-gauge-progress {
+      height: 8px;
+      background: var(--gray-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .kpi-gauge-progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.8s var(--ease);
+    }
+    .kpi-gauge.green .kpi-gauge-progress-fill { background: linear-gradient(90deg, var(--kpi-green), var(--accent-light)); }
+    .kpi-gauge.yellow .kpi-gauge-progress-fill { background: linear-gradient(90deg, var(--kpi-yellow), #FBBF24); }
+    .kpi-gauge.red .kpi-gauge-progress-fill { background: linear-gradient(90deg, var(--kpi-red), #F87171); }
+
+    .kpi-gauge-foot {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.75rem;
+    }
+    .kpi-gauge-delta.up { color: var(--success); font-weight: 600; }
+    .kpi-gauge-delta.down { color: var(--danger); font-weight: 600; }
+
+    .ai-strategy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 768px) { .ai-strategy-grid { grid-template-columns: 1fr; } }
+
+    .ai-card {
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      border: 1px solid;
+    }
+    .ai-card.upsell {
+      background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(79,70,229,0.04));
+      border-color: rgba(16,185,129,0.2);
+    }
+    .ai-card.risk {
+      background: linear-gradient(135deg, rgba(239,68,68,0.06), rgba(245,158,11,0.04));
+      border-color: rgba(239,68,68,0.2);
+    }
+    .ai-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ai-card-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .ai-card.upsell .ai-card-icon { background: var(--accent-bg); color: var(--accent-dark); }
+    .ai-card.risk .ai-card-icon { background: #FEE2E2; color: #991B1B; }
+    .ai-card-title {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .ai-card-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+    .ai-card.upsell .ai-card-sub { color: var(--accent-dark); }
+    .ai-card.risk .ai-card-sub { color: #991B1B; }
+    .ai-card-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .ai-card-list li {
+      padding: 9px 0;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px dashed var(--gray-200);
+    }
+    .ai-card-list li:last-child { border-bottom: none; }
+    .ai-card-bullet {
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+    .ai-card.upsell .ai-card-bullet { color: var(--accent-dark); }
+    .ai-card.risk .ai-card-bullet { color: var(--danger); }
+
+    .customer-table-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 768px) {
+      .sol-hero-body { flex-direction: column; }
+      .sol-hero-price { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- Hero Card -->
+      <div id="heroMount"></div>
+
+      <!-- KPI Section -->
+      <div style="margin-top: 8px;">
+        <div class="section-title"><span>&#x1F4CA;</span> KPI 성과 현황</div>
+        <div class="kpi-gauge-grid" id="kpiGaugeGrid"></div>
+      </div>
+
+      <!-- Customers -->
+      <div style="margin-top: 32px;">
+        <div class="section-title"><span>&#x1F465;</span> 이 솔루션을 사용하는 고객사</div>
+        <div class="card">
+          <div class="table-wrap" id="customerTable"></div>
+        </div>
+      </div>
+
+      <!-- AI Strategy -->
+      <div style="margin-top: 32px;">
+        <div class="section-title"><span>&#x1F916;</span> AI 전략 제안</div>
+        <div class="ai-strategy-grid">
+          <div class="ai-card upsell">
+            <div class="ai-card-head">
+              <div class="ai-card-icon">&#x1F680;</div>
+              <div>
+                <div class="ai-card-sub">Upsell · 확장 기회</div>
+                <div class="ai-card-title">업셀 후보</div>
+              </div>
+            </div>
+            <ul class="ai-card-list" id="upsellList"></ul>
+          </div>
+          <div class="ai-card risk">
+            <div class="ai-card-head">
+              <div class="ai-card-icon">&#x26A0;</div>
+              <div>
+                <div class="ai-card-sub">Churn · 이탈 경보</div>
+                <div class="ai-card-title">이탈 리스크</div>
+              </div>
+            </div>
+            <ul class="ai-card-list" id="riskList"></ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script>
+  // --- URL 파라미터 ---
+  const urlParams = new URLSearchParams(window.location.search);
+  let solId = parseInt(urlParams.get('id') || '22', 10);
+  if (isNaN(solId)) solId = 22;
+
+  let solution = getSolution(solId);
+  if (!solution) {
+    // 폴백: 기본 id=22
+    solId = 22;
+    solution = getSolution(solId);
+  }
+  const category = getCategory(solution.cat);
+
+  // Sidebar & Header mount
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('solutions');
+  document.getElementById('headerMount').outerHTML = renderHeader(
+    solution.name,
+    `${category.name_ko} · ${solution.tagline}`
+  );
+
+  // --- Hero Card ---
+  const badgeClass = categoryBadgeClass(solution.cat);
+  document.getElementById('heroMount').outerHTML = `
+    <div class="sol-hero">
+      <div class="sol-hero-stripe" style="background:${category.color}"></div>
+      <div class="sol-hero-body">
+        <div class="sol-hero-icon" style="background:${category.color}18; color:${category.color};">
+          ${category.icon}
+        </div>
+        <div class="sol-hero-info">
+          <span class="badge ${badgeClass}">${category.name_ko}</span>
+          <div class="sol-hero-name">${solution.name}</div>
+          <div class="sol-hero-tagline">${solution.tagline}</div>
+          <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <span class="badge badge-gray">Solution ID: ${solution.id}</span>
+            <span class="badge badge-primary">카테고리: ${category.name_ko}</span>
+          </div>
+        </div>
+        <div class="sol-hero-price">
+          <div class="sol-hero-price-label">기본 가격</div>
+          <div class="sol-hero-price-num">${formatCurrencyShort(solution.price)}</div>
+          <div class="sol-hero-price-cycle">월 구독 / 표준 요금</div>
+        </div>
+      </div>
+      <div class="sol-hero-actions">
+        <a href="contract-upload.html" class="btn btn-primary">
+          <span>&#x1F4E4;</span> 관련 계약 추가
+        </a>
+        <a href="solutions.html" class="btn btn-outline">
+          <span>&#x2190;</span> 카탈로그로
+        </a>
+        <a href="ai-advisor.html" class="btn btn-secondary">
+          <span>&#x1F916;</span> AI 전략 어드바이저
+        </a>
+      </div>
+    </div>
+  `;
+
+  // --- KPI Gauge Section ---
+  const raw = getDemoRawForCategory(solution.cat);
+  const evalResult = evaluateSolutionKpi(solution, raw);
+  const gaugeGrid = document.getElementById('kpiGaugeGrid');
+
+  function formatKpiValue(m) {
+    if (m.unit === '%') return (m.value * 100).toFixed(1) + '%';
+    if (m.unit === '원') return formatCurrencyShort(m.value);
+    if (m.unit === 'h') return m.value.toFixed(0) + 'h';
+    if (m.unit === 'x') return m.value.toFixed(1) + 'x';
+    if (m.unit === '%p') return (m.value * 100).toFixed(1) + '%p';
+    if (m.unit === '분') return m.value.toFixed(0) + '분';
+    if (m.unit === '점') return m.value.toFixed(2) + '점';
+    if (m.unit === '건') return m.value + '건';
+    return m.value;
+  }
+  function formatKpiTarget(m) {
+    if (m.unit === '%') return (m.target * 100).toFixed(0) + '%';
+    if (m.unit === '원') return formatCurrencyShort(m.target);
+    if (m.unit === 'h') return m.target + 'h';
+    if (m.unit === 'x') return m.target.toFixed(1) + 'x';
+    if (m.unit === '%p') return (m.target * 100).toFixed(1) + '%p';
+    if (m.unit === '분') return m.target + '분';
+    if (m.unit === '점') return m.target.toFixed(1) + '점';
+    if (m.unit === '건') return m.target + '건';
+    return m.target;
+  }
+
+  let gaugeHtml = '';
+  Object.values(evalResult.kpis).forEach(m => {
+    const pct = Math.min(100, Math.max(0, m.ratio * 100));
+    const deltaSign = m.delta_pct >= 0 ? '+' : '';
+    const deltaCls = m.delta_pct >= 0 ? 'up' : 'down';
+    const arrow = m.delta_pct >= 0 ? '&#x25B2;' : '&#x25BC;';
+
+    gaugeHtml += `
+      <div class="kpi-gauge ${m.status}">
+        <div class="kpi-gauge-head">
+          <span class="kpi-gauge-label">${m.label}</span>
+          <span class="kpi-dot ${m.status}"></span>
+        </div>
+        <div class="kpi-gauge-value">${formatKpiValue(m)}</div>
+        <div class="kpi-gauge-target">목표: ${formatKpiTarget(m)}</div>
+        <div class="kpi-gauge-progress">
+          <div class="kpi-gauge-progress-fill" style="width:${pct.toFixed(1)}%"></div>
+        </div>
+        <div class="kpi-gauge-foot">
+          <span style="color: var(--text-tertiary);">달성률 ${pct.toFixed(0)}%</span>
+          <span class="kpi-gauge-delta ${deltaCls}">${arrow} ${deltaSign}${m.delta_pct.toFixed(1)}%</span>
+        </div>
+      </div>
+    `;
+  });
+
+  // 종합 스코어 추가
+  const overallStatus = evalResult.overall.status;
+  gaugeHtml += `
+    <div class="kpi-gauge ${overallStatus}" style="background: linear-gradient(135deg, var(--primary-bg), var(--accent-bg));">
+      <div class="kpi-gauge-head">
+        <span class="kpi-gauge-label">&#x1F3AF; 종합 스코어</span>
+        <span class="kpi-dot ${overallStatus}"></span>
+      </div>
+      <div class="kpi-gauge-value">${evalResult.overall.score}<span style="font-size:0.95rem; color:var(--text-tertiary); font-weight:500;">/100</span></div>
+      <div class="kpi-gauge-target">건강도: ${overallStatus === 'green' ? '양호' : overallStatus === 'yellow' ? '주의' : '부진'}</div>
+      <div class="kpi-gauge-progress">
+        <div class="kpi-gauge-progress-fill" style="width:${evalResult.overall.score}%"></div>
+      </div>
+      <div class="kpi-gauge-foot">
+        <span style="color: var(--text-tertiary);">4개 KPI 가중평균</span>
+        <span style="font-weight:600; color: var(--text-secondary);">${Object.keys(evalResult.kpis).length} metrics</span>
+      </div>
+    </div>
+  `;
+  gaugeGrid.innerHTML = gaugeHtml;
+
+  // --- Customer Table ---
+  const relatedContracts = DemoData.contracts.filter(c => c.solution_id === solution.id);
+  const customerTable = document.getElementById('customerTable');
+
+  if (relatedContracts.length === 0) {
+    customerTable.innerHTML = `
+      <div class="customer-table-empty">
+        <div style="font-size:2rem; margin-bottom:8px;">&#x1F4ED;</div>
+        아직 이 솔루션으로 체결된 계약이 없습니다.
+      </div>
+    `;
+  } else {
+    let rows = '';
+    relatedContracts.forEach(c => {
+      const customer = getCustomer(c.customer_id);
+      const statusMap = {
+        active: { cls: 'status-active', label: '진행중' },
+        draft: { cls: 'status-draft', label: '협상중' },
+        ended: { cls: 'status-ended', label: '종료' },
+        cancelled: { cls: 'status-cancelled', label: '취소' },
+      };
+      const st = statusMap[c.status] || statusMap.draft;
+      rows += `
+        <tr>
+          <td style="font-weight:600;">${customer ? customer.name : '-'}</td>
+          <td><span style="font-family: monospace; font-size:0.8125rem; color:var(--text-secondary);">${c.id}</span></td>
+          <td>${formatDate(c.start)}</td>
+          <td>${formatDate(c.end)}</td>
+          <td><span class="status-pill ${st.cls}">${st.label}</span></td>
+          <td style="text-align:right; font-weight:700;">${formatCurrencyShort(c.amount)}</td>
+        </tr>
+      `;
+    });
+    customerTable.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>고객사</th>
+            <th>계약번호</th>
+            <th>시작일</th>
+            <th>종료일</th>
+            <th>상태</th>
+            <th style="text-align:right;">금액</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  // --- AI Strategy (카테고리별 샘플) ---
+  const strategyByCategory = {
+    1: {
+      upsell: [
+        `활성 고객 중 사용률 80% 이상인 기업에 <strong>AX 워크플로우 Pro</strong> 플랜 제안 — ARPU 40% 상승 예상`,
+        `자동화율 70% 이상 고객에게 <strong>API 확장팩</strong> 크로스셀 — 3개월 내 30% 전환 가능`,
+        `월 40시간 이상 절감 중인 고객 → <strong>연 단위 계약</strong> 전환 제안 (15% 할인, LTV 2배)`,
+      ],
+      risk: [
+        `MAU 50% 미만 고객 1곳 — 온보딩 재실시 필요 (D+30 내)`,
+        `ROI 2.0x 이하 고객은 업무 혁신 컨설팅 세션 필수`,
+        `계약 갱신 60일 전 고객 2곳 — NPS 조사 권장`,
+      ]
+    },
+    2: {
+      upsell: [
+        `상담→계약 전환율 35% 이상인 치과에 <strong>스마일비전 AI 라미네이트 모듈</strong> 크로스셀 제안`,
+        `월 매출 상위 고객에게 <strong>다중 지점 플랜</strong> 제안 — 계약가치 2.5배 확장`,
+        `재방문율 60% 이상 고객 → <strong>VIP 환자 관리 팩</strong> 업셀 (월 40만원 추가)`,
+      ],
+      risk: [
+        `환자당매출 15만원 미만 지점 — 상담 스크립트 재점검 필요`,
+        `AI 추천 채택률 30% 이하 고객 — 트레이닝 세션 재공급 권장`,
+        `(주)한빛덴탈 이전 계약(C-2607) 이미 종료 — 재계약 영업 우선순위`,
+      ]
+    },
+    3: {
+      upsell: [
+        `CAC 30% 이상 감소 달성 고객에 <strong>아트디렉터 AI</strong> 번들 크로스셀 — 시너지 월 220만원`,
+        `콘텐츠 생산 100건/월 초과 고객 → <strong>Enterprise 무제한 플랜</strong> 전환`,
+        `CTR 개선 2%p 이상 고객 → <strong>퍼포먼스 광고 자동화</strong> 업셀 기회`,
+      ],
+      risk: [
+        `매출 기여도 30% 미만 캠페인 — 리포트 재구성 및 A/B 테스트 필요`,
+        `마케팅 카테고리 전체 이탈률 모니터링 — QBR 90일 주기 도입`,
+        `마크로마케팅 계약 5월 1일 다음 지불 예정 — 사전 확인 필수`,
+      ]
+    },
+    4: {
+      upsell: [
+        `완강률 70% 이상 학원에 <strong>에듀큐브 부스터 팩</strong> 업셀 제안`,
+        `AI 튜터 사용률 60% 이상 → <strong>멘토링 1:1 모듈</strong> 크로스셀`,
+        `만족도 4.5점 이상 → <strong>학부모 리포트 자동화</strong> 추가 판매 기회`,
+      ],
+      risk: [
+        `주간학습 180분 미만 학생 그룹 — 학습 설계 재컨설팅`,
+        `만족도 4.0점 이하 학원 — 성공 사례 공유 + 담당자 방문`,
+        `에듀큐브학원 계약 5월 1일 만료 — 갱신 영업 우선순위`,
+      ]
+    },
+  };
+
+  const strategy = strategyByCategory[solution.cat] || { upsell: [], risk: [] };
+  const upsellList = document.getElementById('upsellList');
+  const riskList = document.getElementById('riskList');
+
+  strategy.upsell.forEach(t => {
+    upsellList.insertAdjacentHTML('beforeend', `<li><span class="ai-card-bullet">&#x2B06;</span><span>${t}</span></li>`);
+  });
+  strategy.risk.forEach(t => {
+    riskList.insertAdjacentHTML('beforeend', `<li><span class="ai-card-bullet">&#x26A0;</span><span>${t}</span></li>`);
+  });
+</script>
+</body>
+</html>

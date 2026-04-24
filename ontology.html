@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>온톨로지 × 하네스 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .onto-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #4C1D95 50%, #064E3B 100%);
+      color: #fff;
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .onto-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    }
+    .onto-hero-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A78BFA; font-weight: 700; position: relative; z-index: 1; }
+    .onto-hero-title { font-size: 1.85rem; font-weight: 800; color: #fff; margin-top: 6px; letter-spacing: -0.02em; position: relative; z-index: 1; }
+    .onto-hero-sub { font-size: 0.9rem; color: rgba(255,255,255,0.65); margin-top: 10px; position: relative; z-index: 1; max-width: 780px; line-height: 1.6; }
+    .onto-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+      position: relative; z-index: 1;
+    }
+    @media (max-width: 768px) { .onto-hero-stats { grid-template-columns: repeat(2, 1fr); } }
+    .onto-hero-stat {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 14px;
+      backdrop-filter: blur(6px);
+    }
+    .onto-hero-stat-val { font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .onto-hero-stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.55); margin-top: 2px; }
+
+    .onto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .onto-grid { grid-template-columns: 1fr; } }
+
+    .onto-class {
+      padding: 16px 18px;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      transition: all 0.2s;
+    }
+    .onto-class:hover { border-color: var(--primary-light); box-shadow: var(--shadow-sm); transform: translateX(2px); }
+    .onto-class-name {
+      font-size: 0.95rem; font-weight: 800; color: var(--primary);
+      font-family: 'Menlo', monospace;
+    }
+    .onto-class-super { display: inline-block; margin-left: 6px; padding: 1px 6px; background: var(--gray-100); color: var(--text-tertiary); font-size: 0.7rem; border-radius: 4px; font-weight: 600; }
+    .onto-class-fields { margin-top: 8px; font-size: 0.75rem; color: var(--text-secondary); line-height: 1.7; }
+    .onto-class-field { display: inline-block; background: var(--gray-50); padding: 1px 7px; border-radius: 4px; margin: 2px 3px 2px 0; font-family: 'Menlo', monospace; font-size: 0.72rem; }
+    .onto-class-field.req { background: var(--primary-bg); color: var(--primary); font-weight: 700; }
+    .onto-class-constraints { margin-top: 8px; font-size: 0.72rem; color: var(--text-tertiary); }
+
+    .rel-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.2fr 0.5fr;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.8125rem;
+      align-items: center;
+    }
+    .rel-row:last-child { border-bottom: none; }
+    .rel-node { font-family: 'Menlo', monospace; font-weight: 700; color: var(--primary); }
+    .rel-verb { text-align: center; font-style: italic; color: var(--text-tertiary); }
+    .rel-card { text-align: right; font-size: 0.7rem; color: var(--text-tertiary); font-weight: 600; }
+
+    .rule-card {
+      padding: 14px 16px;
+      border-left: 4px solid var(--primary);
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 10px;
+    }
+    .rule-id { font-family: 'Menlo', monospace; font-size: 0.8rem; font-weight: 800; color: var(--primary); }
+    .rule-desc { font-size: 0.875rem; font-weight: 600; margin-top: 4px; }
+    .rule-emits { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 6px; }
+
+    .flow-diagram {
+      background: linear-gradient(180deg, #F8FAFC, #F1F5F9);
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 24px 20px;
+      margin-top: 16px;
+    }
+
+    .sample-output {
+      padding: 14px 18px;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 10px;
+      font-family: 'Menlo', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- Hero -->
+      <section class="onto-hero">
+        <div class="onto-hero-label">&#x1F9EC; Ontology × Harness</div>
+        <div class="onto-hero-title">AI가 실수할 수 없는 구조 위에서 일하는 방식</div>
+        <p class="onto-hero-sub">
+          <strong>온톨로지</strong>(What: 지식의 공식 구조) + <strong>하네스</strong>(How: AI의 안전한 행동 환경)를 융합.
+          Gemini 출력물을 온톨로지로 검증하여 환각을 차단하고, 추론 규칙으로 Alert·Upsell·ChurnRisk를 결정적으로 생성합니다.
+        </p>
+        <div class="onto-hero-stats" id="ontoStats"></div>
+      </section>
+
+      <!-- 3-Layer Architecture -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">
+          <div class="card-title">&#x1F3D7; OSH 3-Layer Architecture</div>
+          <span class="badge badge-primary">Ontology-Supervised Harness</span>
+        </div>
+        <div class="card-body">
+          <div class="flow-diagram">
+            <svg viewBox="0 0 980 340" width="100%" style="min-width: 640px;">
+              <!-- Harness Layer -->
+              <rect x="20" y="20" width="940" height="80" rx="10" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.5"/>
+              <text x="40" y="48" class="layer-label" style="font-size:13px; font-weight:800; fill:#4F46E5;">① Harness — Gemini + Tools + Validation + Retry</text>
+              <text x="40" y="68" style="font-size:11px; fill:#64748B;">AI 호출, 권한, 컨텍스트, 재시도, Fallback 관리</text>
+              <text x="40" y="85" style="font-size:10px; fill:#94A3B8;">harness.js · common.js · contract-parser.js</text>
+
+              <!-- Ontology Layer -->
+              <rect x="20" y="130" width="940" height="90" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+              <text x="40" y="158" style="font-size:13px; font-weight:800; fill:#059669;">② Ontology — Classes + Relations + Constraints + Rules</text>
+              <text x="40" y="178" style="font-size:11px; fill:#64748B;">도메인 지식의 공식 구조: Class 7개 · Relation 8개 · Constraint 15+ · Rule 4개</text>
+              <text x="40" y="195" style="font-size:10px; fill:#94A3B8;">ontology.js · reasoner.js</text>
+              <text x="40" y="210" style="font-size:10px; fill:#059669; font-style:italic;">"AI는 여기서 정의된 구조를 절대 벗어날 수 없다"</text>
+
+              <!-- Data Layer -->
+              <rect x="20" y="250" width="940" height="70" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="40" y="278" style="font-size:13px; font-weight:800; fill:#92400E;">③ Data — Supabase PostgreSQL + Storage</text>
+              <text x="40" y="298" style="font-size:11px; fill:#64748B;">계약, 고객, 지불, KPI, 알림 (7 tables + RLS)</text>
+              <text x="40" y="315" style="font-size:10px; fill:#94A3B8;">supabase.js · sql/schema.sql</text>
+
+              <!-- Arrows -->
+              <g stroke="#64748B" stroke-width="2" fill="none" marker-end="url(#arr)">
+                <path d="M 480 100 L 480 128"/>
+                <path d="M 480 220 L 480 248"/>
+              </g>
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+                </marker>
+              </defs>
+
+              <!-- Side labels -->
+              <text x="500" y="118" style="font-size:10px; fill:#4F46E5; font-weight:700;">↓ 질의 / ↑ 검증</text>
+              <text x="500" y="240" style="font-size:10px; fill:#10B981; font-weight:700;">↓ 읽기 / ↑ 쓰기</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classes -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">
+          <div class="card-title">&#x1F4E6; Classes (도메인 엔티티)</div>
+          <span class="badge badge-gray" id="classCount">-</span>
+        </div>
+        <div class="card-body" id="classesBody"></div>
+      </div>
+
+      <!-- Relations & Rules -->
+      <div class="onto-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">&#x1F517; Relations</div>
+            <span class="badge badge-gray" id="relCount">-</span>
+          </div>
+          <div class="card-body" id="relationsBody"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">&#x26A1; Inference Rules</div>
+            <span class="badge badge-primary" id="ruleCount">-</span>
+          </div>
+          <div class="card-body" id="rulesBody"></div>
+        </div>
+      </div>
+
+      <!-- Live Demo -->
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div class="card-title">&#x1F9EA; 실시간 추론 데모</div>
+          <button class="btn btn-sm btn-primary" onclick="runDemo()">&#x1F504; 규칙 실행</button>
+        </div>
+        <div class="card-body">
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:10px;">
+            현재 DemoData로 <code>runReasoner()</code> 실행 — AI 없이 순수 결정적 추론.
+          </p>
+          <div id="demoOutput" class="sample-output">클릭 &quot;규칙 실행&quot; → 결과 표시</div>
+        </div>
+      </div>
+
+      <!-- Validation Demo -->
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div class="card-title">&#x2705; 계약서 검증 데모</div>
+          <div class="chip-row">
+            <span class="chip active" data-case="valid" onclick="testValidation('valid')">정상 계약</span>
+            <span class="chip" data-case="bad_dates" onclick="testValidation('bad_dates')">날짜 역전</span>
+            <span class="chip" data-case="bad_amount" onclick="testValidation('bad_amount')">음수 금액</span>
+            <span class="chip" data-case="bad_cycle" onclick="testValidation('bad_cycle')">잘못된 주기</span>
+            <span class="chip" data-case="missing" onclick="testValidation('missing')">필수 필드 누락</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="validationOutput" class="sample-output">케이스 선택 시 결과 표시</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script src="js/alert-engine.js"></script>
+<script src="js/ontology.js"></script>
+<script src="js/reasoner.js"></script>
+<script>
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('ontology');
+  document.getElementById('headerMount').outerHTML = renderHeader('온톨로지 × 하네스', 'Ontology-Supervised Harness (OSH) v1.0');
+
+  // Stats
+  const stats = getOntologyStats();
+  document.getElementById('ontoStats').innerHTML = `
+    <div class="onto-hero-stat"><div class="onto-hero-stat-val">${stats.classes}</div><div class="onto-hero-stat-label">Classes</div></div>
+    <div class="onto-hero-stat"><div class="onto-hero-stat-val">${stats.relations}</div><div class="onto-hero-stat-label">Relations</div></div>
+    <div class="onto-hero-stat"><div class="onto-hero-stat-val">${stats.constraints}</div><div class="onto-hero-stat-label">Constraints</div></div>
+    <div class="onto-hero-stat"><div class="onto-hero-stat-val">${stats.rules}</div><div class="onto-hero-stat-label">Rules</div></div>
+  `;
+  document.getElementById('classCount').textContent = stats.classes + '개';
+  document.getElementById('relCount').textContent = stats.relations + '개';
+  document.getElementById('ruleCount').textContent = stats.rules + '개';
+
+  // Classes
+  const classesBody = document.getElementById('classesBody');
+  for (const [name, spec] of Object.entries(Ontology.classes)) {
+    const reqHtml = (spec.required || []).map(f => `<span class="onto-class-field req">${f} *</span>`).join('');
+    const optHtml = (spec.optional || []).slice(0, 6).map(f => `<span class="onto-class-field">${f}</span>`).join('');
+    const moreOpt = (spec.optional?.length || 0) > 6 ? `<span class="onto-class-field">+${spec.optional.length - 6}</span>` : '';
+    classesBody.insertAdjacentHTML('beforeend', `
+      <div class="onto-class">
+        <div>
+          <span class="onto-class-name">${name}</span>
+          <span class="onto-class-super">${spec.superClass}</span>
+        </div>
+        <div class="onto-class-fields">${reqHtml}${optHtml}${moreOpt}</div>
+        <div class="onto-class-constraints">&#x1F512; ${(spec.constraints || []).length}개 제약</div>
+      </div>
+    `);
+  }
+
+  // Relations
+  const relBody = document.getElementById('relationsBody');
+  for (const r of Ontology.relations) {
+    relBody.insertAdjacentHTML('beforeend', `
+      <div class="rel-row">
+        <span class="rel-node">${r.from}</span>
+        <span class="rel-verb">— ${r.id} →</span>
+        <span class="rel-node">${r.to}</span>
+        <span class="rel-card">${r.card}</span>
+      </div>
+    `);
+  }
+
+  // Rules
+  const rulesBody = document.getElementById('rulesBody');
+  for (const rule of Ontology.rules) {
+    rulesBody.insertAdjacentHTML('beforeend', `
+      <div class="rule-card">
+        <div class="rule-id">${rule.id}</div>
+        <div class="rule-desc">${rule.desc}</div>
+      </div>
+    `);
+  }
+
+  // Live Reasoner Demo
+  function runDemo() {
+    const result = runReasoner({ today: getToday() });
+    const summary = {
+      fired_rules: Object.fromEntries(
+        Object.entries(result.fired).map(([rid, evs]) => [rid, evs.length])
+      ),
+      by_type: {
+        Alert: result.byType.Alert.length,
+        UpsellCandidate: result.byType.UpsellCandidate.length,
+        ChurnRisk: result.byType.ChurnRisk.length,
+      },
+      sample_alerts: result.byType.Alert.slice(0, 2),
+      sample_upsells: result.byType.UpsellCandidate.slice(0, 2).map(u => ({
+        from: u.from_solution_id, to: u.to_solution_id, rationale: u.rationale,
+      })),
+    };
+    document.getElementById('demoOutput').textContent = JSON.stringify(summary, null, 2);
+    showToast(`규칙 ${Object.keys(result.fired).length}개 실행 → ${summary.by_type.Alert + summary.by_type.UpsellCandidate + summary.by_type.ChurnRisk}건 추론`, 'success');
+  }
+
+  // Validation Demo
+  const TEST_CASES = {
+    valid: {
+      contract_no: 'C-TEST-001',
+      customer: { company_name: '테스트사', contact_email: 'ok@test.com' },
+      dates: { start_date: '2026-05-01', end_date: '2026-11-01' },
+      money: { total_amount: 6000000, currency: 'KRW' },
+      payment: { cycle: 'monthly', day_of_cycle: 15 },
+      termination: { auto_renewal: false, notice_period_days: 30 },
+      confidence: { overall: 0.92 },
+    },
+    bad_dates: {
+      contract_no: 'C-TEST-002',
+      customer: { company_name: '역전사', contact_email: 'r@r.com' },
+      dates: { start_date: '2026-11-01', end_date: '2026-05-01' },  // 역전
+      money: { total_amount: 5000000 },
+      payment: { cycle: 'monthly', day_of_cycle: 10 },
+      termination: { auto_renewal: false },
+      confidence: { overall: 0.88 },
+    },
+    bad_amount: {
+      contract_no: 'C-TEST-003',
+      customer: { company_name: '마이너스사' },
+      dates: { start_date: '2026-05-01', end_date: '2026-11-01' },
+      money: { total_amount: -1000 },  // 음수
+      payment: { cycle: 'monthly' },
+      termination: { auto_renewal: false },
+      confidence: { overall: 0.9 },
+    },
+    bad_cycle: {
+      contract_no: 'C-TEST-004',
+      customer: { company_name: '잘못된주기사' },
+      dates: { start_date: '2026-05-01', end_date: '2026-11-01' },
+      money: { total_amount: 3000000 },
+      payment: { cycle: 'weekly', day_of_cycle: 5 },  // weekly 미지원
+      termination: { auto_renewal: false },
+      confidence: { overall: 0.85 },
+    },
+    missing: {
+      contract_no: 'C-TEST-005',
+      customer: { /* company_name 누락 */ },
+      dates: { start_date: '2026-05-01' /* end_date 누락 */ },
+      money: { /* total_amount 누락 */ },
+      payment: {},
+      termination: {},
+      confidence: { overall: 0.4 },  // 신뢰도 낮음
+    },
+  };
+
+  function testValidation(caseId) {
+    document.querySelectorAll('[data-case]').forEach(c => c.classList.toggle('active', c.dataset.case === caseId));
+    const testData = TEST_CASES[caseId];
+    const result = validateParsedContract(testData);
+    const out = {
+      case: caseId,
+      valid: result.ok,
+      error_count: result.errors.length,
+      warning_count: result.warnings.length,
+      errors: result.errors,
+      warnings: result.warnings,
+      input_summary: {
+        dates: testData.dates,
+        amount: testData.money?.total_amount,
+        cycle: testData.payment?.cycle,
+        confidence: testData.confidence?.overall,
+      }
+    };
+    document.getElementById('validationOutput').textContent = JSON.stringify(out, null, 2);
+    if (result.ok) {
+      showToast('✓ 검증 통과', 'success');
+    } else {
+      showToast(`✗ ${result.errors.length}개 위반 탐지`, 'error');
+    }
+  }
+
+  // 초기 실행
+  testValidation('valid');
+  setTimeout(runDemo, 400);
+</script>
+</body>
+</html>

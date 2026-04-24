@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>분석 리포트 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .section { margin-bottom: 32px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-sub { font-size: 0.8125rem; color: var(--text-tertiary); }
+
+    .period-filter { margin-bottom: 24px; }
+
+    /* 카테고리 카드 */
+    .cat-analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .cat-analysis-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-analysis-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--cat-color, var(--primary));
+    }
+    .cat-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .cat-head-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .cat-head-name { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+    .cat-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-bottom: 14px; }
+    .cat-stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); font-weight: 600; }
+    .cat-stat-value { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+    .cat-sol-breakdown { border-top: 1px solid var(--gray-100); padding-top: 12px; }
+    .cat-sol-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .cat-sol-name { flex: 0 0 110px; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+    .cat-sol-track { flex: 1; height: 6px; background: var(--gray-100); border-radius: var(--radius-full); overflow: hidden; }
+    .cat-sol-fill { height: 100%; border-radius: var(--radius-full); }
+    .cat-sol-val { flex: 0 0 55px; text-align: right; font-size: 0.72rem; color: var(--text-tertiary); font-weight: 600; }
+
+    /* 월별 막대 그래프 */
+    .trend-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      height: 240px;
+      padding: 20px 10px 12px;
+    }
+    .trend-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .trend-bar-value { font-size: 0.75rem; font-weight: 700; color: var(--text-primary); }
+    .trend-bar {
+      width: 100%;
+      max-width: 48px;
+      background: linear-gradient(180deg, var(--primary), var(--accent));
+      border-radius: 8px 8px 0 0;
+      transition: height 0.6s var(--ease);
+      min-height: 4px;
+    }
+    .trend-bar-label { font-size: 0.72rem; color: var(--text-tertiary); font-weight: 600; }
+
+    /* Solution KPI 막대 */
+    .sol-kpi-list { display: flex; flex-direction: column; gap: 12px; }
+    .sol-kpi-row { display: flex; align-items: center; gap: 12px; }
+    .sol-kpi-name { flex: 0 0 160px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .sol-kpi-track {
+      flex: 1; height: 10px;
+      background: var(--gray-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .sol-kpi-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.6s var(--ease);
+    }
+    .sol-kpi-fill.green { background: linear-gradient(90deg, var(--accent-light), var(--accent-dark)); }
+    .sol-kpi-fill.yellow { background: linear-gradient(90deg, #FCD34D, #D97706); }
+    .sol-kpi-fill.red { background: linear-gradient(90deg, #FCA5A5, #DC2626); }
+    .sol-kpi-score { flex: 0 0 60px; text-align: right; font-weight: 700; font-size: 0.875rem; }
+    .sol-kpi-score.green { color: var(--accent-dark); }
+    .sol-kpi-score.yellow { color: #B45309; }
+    .sol-kpi-score.red { color: #991B1B; }
+
+    @media (max-width: 768px) {
+      .sol-kpi-name { flex: 0 0 120px; font-size: 0.75rem; }
+      .cat-stats { grid-template-columns: 1fr 1fr; }
+      .trend-chart { gap: 6px; height: 200px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- Period Filter -->
+      <div class="period-filter">
+        <div class="chip-row" id="periodChips">
+          <span class="chip" data-period="month">이번달</span>
+          <span class="chip" data-period="quarter">이번분기</span>
+          <span class="chip" data-period="ytd">YTD</span>
+          <span class="chip active" data-period="all">전체</span>
+        </div>
+      </div>
+
+      <!-- Section 1: Revenue Summary -->
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">&#x1F4B0; 매출 개요</div>
+          <div class="section-sub">활성 계약 기반 핵심 지표</div>
+        </div>
+        <div class="kpi-grid" id="revenueKpiGrid"></div>
+      </section>
+
+      <!-- Section 2: Category Analysis -->
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">&#x1F3AF; 카테고리별 분석</div>
+          <div class="section-sub">4개 카테고리별 계약 · 매출 · Solution breakdown</div>
+        </div>
+        <div class="cat-analysis-grid" id="catAnalysisGrid"></div>
+      </section>
+
+      <!-- Section 3: Top Customers -->
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">&#x1F3C6; 고객사 Top 5</div>
+          <div class="section-sub">총 계약금액 기준</div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>고객사</th>
+                  <th>활성 계약수</th>
+                  <th>총 계약금액</th>
+                  <th>주요 카테고리</th>
+                  <th>최근 계약일</th>
+                </tr>
+              </thead>
+              <tbody id="topCustomersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Monthly Trend -->
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">&#x1F4C8; 월별 신규 계약 트렌드</div>
+          <div class="section-sub">최근 6개월 (2025-11 ~ 2026-04)</div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="trend-chart" id="trendChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Solution KPI -->
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">&#x1F525; Solution별 KPI 평균 점수</div>
+          <div class="section-sub">Overall Health Score (0-100)</div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="sol-kpi-list" id="solKpiList"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script src="js/alert-engine.js"></script>
+<script>
+  const today = getToday();
+
+  // 사이드바 · 헤더
+  const urgentCount = computeAlerts(DemoData.contracts, today).filter(a => a.severity === 'urgent').length;
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('analytics', urgentCount);
+  document.getElementById('headerMount').outerHTML = renderHeader('분석 리포트', 'MRR · 카테고리 · 고객 트렌드');
+
+  // Period Chips (UI only)
+  document.querySelectorAll('#periodChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#periodChips .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      showToast('기간 필터: ' + c.textContent + ' (데이터 변동 없음)', 'info');
+    });
+  });
+
+  // --- Section 1: Revenue Summary ---
+  const rev = calcRevenueSummary(DemoData.contracts, today);
+  const arr = rev.mrr * 12;
+  document.getElementById('revenueKpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F4C8;</span> MRR</div>
+      <div class="kpi-value">${formatCurrencyShort(rev.mrr)}</div>
+      <span class="kpi-change up">&#x25B2; 12.4% vs LM</span>
+    </div>
+    <div class="kpi-card kpi-accent">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F4B5;</span> ARR</div>
+      <div class="kpi-value">${formatCurrencyShort(arr)}</div>
+      <span class="kpi-change up">MRR × 12</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F4C4;</span> 활성 계약</div>
+      <div class="kpi-value">${rev.active_count}<span class="kpi-value-sub">건</span></div>
+      <span class="kpi-change up">&#x25B2; +3 Net</span>
+    </div>
+    <div class="kpi-card kpi-accent">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F4CA;</span> 평균 계약금액</div>
+      <div class="kpi-value">${formatCurrencyShort(rev.avg_value)}</div>
+      <span class="kpi-change up">&#x25B2; +5% QoQ</span>
+    </div>
+  `;
+
+  // --- Section 2: Category Analysis ---
+  const catGrid = document.getElementById('catAnalysisGrid');
+  DemoData.categories.forEach(cat => {
+    const catContracts = DemoData.contracts.filter(c => {
+      if (c.status !== 'active') return false;
+      const sol = getSolution(c.solution_id);
+      return sol && sol.cat === cat.id;
+    });
+    const totalAmount = catContracts.reduce((s, c) => s + c.amount, 0);
+    const avgAmount = catContracts.length ? totalAmount / catContracts.length : 0;
+
+    // Solution breakdown
+    const solMap = {};
+    catContracts.forEach(c => {
+      solMap[c.solution_id] = (solMap[c.solution_id] || 0) + c.amount;
+    });
+    const maxSolAmount = Math.max(1, ...Object.values(solMap));
+
+    let solHtml = '';
+    Object.entries(solMap).forEach(([sid, amt]) => {
+      const sol = getSolution(Number(sid));
+      if (!sol) return;
+      const pct = (amt / maxSolAmount) * 100;
+      solHtml += `
+        <div class="cat-sol-row">
+          <div class="cat-sol-name truncate" title="${sol.name}">${sol.name}</div>
+          <div class="cat-sol-track">
+            <div class="cat-sol-fill" style="width:${pct}%; background:${cat.color};"></div>
+          </div>
+          <div class="cat-sol-val">${formatCurrencyShort(amt)}</div>
+        </div>
+      `;
+    });
+    if (!solHtml) {
+      solHtml = '<div style="font-size:0.75rem; color:var(--text-tertiary); padding:4px 0;">활성 계약 없음</div>';
+    }
+
+    catGrid.insertAdjacentHTML('beforeend', `
+      <div class="cat-analysis-card" style="--cat-color:${cat.color};">
+        <div class="cat-head">
+          <div class="cat-head-dot" style="background:${cat.color};"></div>
+          <div class="cat-head-name">${cat.icon} ${cat.name_ko}</div>
+        </div>
+        <div class="cat-stats">
+          <div>
+            <div class="cat-stat-label">계약 수</div>
+            <div class="cat-stat-value">${catContracts.length}건</div>
+          </div>
+          <div>
+            <div class="cat-stat-label">총 매출</div>
+            <div class="cat-stat-value">${formatCurrencyShort(totalAmount)}</div>
+          </div>
+          <div style="grid-column: span 2;">
+            <div class="cat-stat-label">평균 계약금</div>
+            <div class="cat-stat-value">${formatCurrencyShort(avgAmount)}</div>
+          </div>
+        </div>
+        <div class="cat-sol-breakdown">
+          <div class="cat-stat-label" style="margin-bottom:8px;">Solution Breakdown</div>
+          ${solHtml}
+        </div>
+      </div>
+    `);
+  });
+
+  // --- Section 3: Top Customers ---
+  const custAgg = {};
+  DemoData.contracts.filter(c => c.status === 'active').forEach(c => {
+    if (!custAgg[c.customer_id]) {
+      custAgg[c.customer_id] = { count: 0, total: 0, catSet: {}, lastStart: '' };
+    }
+    const agg = custAgg[c.customer_id];
+    agg.count += 1;
+    agg.total += c.amount;
+    const sol = getSolution(c.solution_id);
+    if (sol) agg.catSet[sol.cat] = (agg.catSet[sol.cat] || 0) + c.amount;
+    if (c.start > agg.lastStart) agg.lastStart = c.start;
+  });
+  const topCustomers = Object.entries(custAgg)
+    .map(([cid, agg]) => {
+      const cust = getCustomer(Number(cid));
+      const mainCatId = Object.entries(agg.catSet).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const mainCat = mainCatId ? getCategory(Number(mainCatId)) : null;
+      return { cust, mainCat, ...agg };
+    })
+    .filter(x => x.cust)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 5);
+
+  const topBody = document.getElementById('topCustomersBody');
+  if (topCustomers.length === 0) {
+    topBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-tertiary); padding:24px;">데이터 없음</td></tr>`;
+  } else {
+    topBody.innerHTML = topCustomers.map(x => `
+      <tr>
+        <td><strong>${x.cust.name}</strong><br><span style="font-size:0.72rem; color:var(--text-tertiary);">${x.cust.industry} · ${x.cust.size}</span></td>
+        <td>${x.count}건</td>
+        <td><strong>${formatCurrencyShort(x.total)}</strong></td>
+        <td>${x.mainCat ? `<span class="badge ${categoryBadgeClass(x.mainCat.id)}">${x.mainCat.name_ko}</span>` : '-'}</td>
+        <td>${formatDate(x.lastStart)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // --- Section 4: Monthly Trend ---
+  const months = ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04'];
+  const monthCounts = months.map(m => {
+    return DemoData.contracts.filter(c => (c.start || '').startsWith(m)).length;
+  });
+  const maxMonthCount = Math.max(1, ...monthCounts);
+
+  const trendChart = document.getElementById('trendChart');
+  trendChart.innerHTML = months.map((m, i) => {
+    const cnt = monthCounts[i];
+    const heightPct = (cnt / maxMonthCount) * 100;
+    const label = m.split('-')[1] + '월';
+    return `
+      <div class="trend-bar-wrap">
+        <div class="trend-bar-value">${cnt}</div>
+        <div class="trend-bar" style="height: ${heightPct}%;"></div>
+        <div class="trend-bar-label">${label}</div>
+      </div>
+    `;
+  }).join('');
+
+  // --- Section 5: Solution KPI ---
+  const solKpiList = document.getElementById('solKpiList');
+  const solScores = DemoData.solutions.map(sol => {
+    const raw = getDemoRawForCategory(sol.cat);
+    const result = evaluateSolutionKpi(sol, raw);
+    return { sol, score: result.overall.score, status: result.overall.status };
+  }).sort((a, b) => b.score - a.score);
+
+  solKpiList.innerHTML = solScores.map(x => {
+    const cat = getCategory(x.sol.cat);
+    return `
+      <div class="sol-kpi-row">
+        <div class="sol-kpi-name">
+          <span style="color:${cat.color};">●</span>
+          <span class="truncate" title="${x.sol.name}">${x.sol.name}</span>
+        </div>
+        <div class="sol-kpi-track">
+          <div class="sol-kpi-fill ${x.status}" style="width:${x.score}%;"></div>
+        </div>
+        <div class="sol-kpi-score ${x.status}">${x.score}점</div>
+      </div>
+    `;
+  }).join('');
+</script>
+</body>
+</html>

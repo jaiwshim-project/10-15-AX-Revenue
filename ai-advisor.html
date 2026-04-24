@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 전략 어드바이저 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .advisor-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #312E81 50%, #0F172A 100%);
+      color: #fff;
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .advisor-hero-label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(129,140,248,0.9); font-weight: 700; }
+    .advisor-hero-title { font-size: 1.75rem; font-weight: 800; color: #fff; margin-top: 6px; letter-spacing: -0.02em; }
+    .advisor-hero-sub { font-size: 0.875rem; color: rgba(255,255,255,0.6); margin-top: 8px; }
+
+    .score-circle {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(#10B981 var(--score), rgba(255,255,255,0.1) 0);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .score-circle::before {
+      content: '';
+      position: absolute; inset: 8px;
+      border-radius: 50%;
+      background: #0F172A;
+    }
+    .score-inner { position: relative; z-index: 1; text-align: center; }
+    .score-val { font-size: 1.75rem; font-weight: 800; color: #fff; }
+    .score-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .priority-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+    .priority-card:hover { box-shadow: var(--shadow-md); transform: translateX(2px); }
+    .priority-rank {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px;
+      background: var(--primary); color: #fff;
+      border-radius: 8px;
+      font-weight: 800; font-size: 0.8125rem;
+    }
+    .priority-card.rank-2 { border-left-color: var(--accent); }
+    .priority-card.rank-2 .priority-rank { background: var(--accent); }
+    .priority-card.rank-3 { border-left-color: var(--warning); }
+    .priority-card.rank-3 .priority-rank { background: var(--warning); }
+    .priority-card.rank-4 { border-left-color: #8B5CF6; }
+    .priority-card.rank-4 .priority-rank { background: #8B5CF6; }
+    .priority-card.rank-5 { border-left-color: var(--gray-400); }
+    .priority-card.rank-5 .priority-rank { background: var(--gray-400); }
+
+    .priority-impact {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px;
+      background: var(--accent-bg);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 768px) { .insight-grid { grid-template-columns: 1fr; } }
+
+    .insight-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .insight-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .insight-card-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .insight-upsell .insight-card-icon { background: var(--accent-bg); color: var(--accent-dark); }
+    .insight-churn .insight-card-icon { background: #FEE2E2; color: #991B1B; }
+
+    .insight-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.875rem;
+    }
+    .insight-item:last-child { border-bottom: none; }
+    .insight-customer { font-weight: 700; color: var(--text-primary); }
+    .insight-meta { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 3px; }
+    .insight-rationale { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+
+    .portfolio-bar {
+      height: 40px;
+      display: flex;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .portfolio-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.8125rem; font-weight: 700; transition: all 0.2s; }
+    .portfolio-seg:hover { filter: brightness(1.15); }
+
+    .loading-state {
+      padding: 60px 20px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- Hero -->
+      <section class="advisor-hero">
+        <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+          <div class="score-circle" id="scoreCircle" style="--score: 0deg;">
+            <div class="score-inner">
+              <div class="score-val" id="scoreVal">-</div>
+              <div class="score-label">Health</div>
+            </div>
+          </div>
+          <div style="flex:1; min-width: 260px;">
+            <div class="advisor-hero-label">&#x1F916; AI 전략 어드바이저</div>
+            <div class="advisor-hero-title" id="execSummary">포트폴리오 분석 중...</div>
+            <div class="advisor-hero-sub">Gemini 기반 전략 추천 · 매월/매주 자동 갱신 가능</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-primary" onclick="refreshAdvice()" id="refreshBtn">
+              &#x1F504; AI 재분석
+            </button>
+            <button class="btn btn-outline" onclick="showPromptModal()" style="color:rgba(255,255,255,0.9); border-color:rgba(255,255,255,0.2);">
+              &#x1F4DD; 프롬프트 보기
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Priorities -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">
+          <div class="card-title">&#x1F3AF; 이번 주 우선순위 Top 5</div>
+          <span class="badge badge-primary">AI 추천</span>
+        </div>
+        <div class="card-body" id="prioritiesBody"></div>
+      </div>
+
+      <!-- Upsell + Churn -->
+      <div class="insight-grid">
+        <div class="insight-card insight-upsell">
+          <div class="insight-card-head">
+            <div class="insight-card-icon">&#x1F4C8;</div>
+            <div>
+              <div style="font-weight:700;">업셀 후보</div>
+              <div style="font-size:0.75rem; color:var(--text-tertiary);">채택률/ROI 기반 추천</div>
+            </div>
+          </div>
+          <div id="upsellBody"></div>
+        </div>
+
+        <div class="insight-card insight-churn">
+          <div class="insight-card-head">
+            <div class="insight-card-icon">&#x26A0;</div>
+            <div>
+              <div style="font-weight:700;">이탈 리스크</div>
+              <div style="font-size:0.75rem; color:var(--text-tertiary);">KPI 하락 · 지불 지연 감지</div>
+            </div>
+          </div>
+          <div id="churnBody"></div>
+        </div>
+      </div>
+
+      <!-- Portfolio Balance -->
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div class="card-title">&#x2696; 포트폴리오 밸런스</div>
+          <span class="badge badge-gray">카테고리별 매출 분산</span>
+        </div>
+        <div class="card-body">
+          <div class="portfolio-bar" id="portfolioBar"></div>
+          <div style="margin-top: 16px; padding: 14px 18px; background: var(--primary-bg); border-radius: var(--radius-md); font-size: 0.875rem; color: var(--primary-dark); line-height: 1.6;" id="portfolioRec">
+            분석 중...
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Prompt Modal -->
+<div class="modal-overlay" id="promptModal">
+  <div class="modal" style="max-width: 720px;">
+    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>&#x1F4DD; AI 전략 추천 프롬프트</h3>
+      <button class="btn btn-sm btn-secondary" onclick="closeModal('promptModal')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 12px;">이 프롬프트로 Gemini가 전략 추천을 생성합니다:</p>
+      <pre style="background:#0F172A; color:#CBD5E1; padding:16px; border-radius:var(--radius-sm); font-size:0.75rem; line-height:1.55; overflow-x:auto; max-height: 360px; white-space: pre-wrap;" id="promptPre"></pre>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="copyPrompt()">&#x1F4CB; 복사</button>
+      <button class="btn btn-primary" onclick="closeModal('promptModal')">확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script src="js/alert-engine.js"></script>
+<script src="js/ontology.js"></script>
+<script src="js/reasoner.js"></script>
+<script src="js/contract-parser.js"></script>
+<script src="js/harness.js"></script>
+<script>
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('advisor');
+  document.getElementById('headerMount').outerHTML = renderHeader('AI 전략 어드바이저', 'Gemini 기반 · 포트폴리오·업셀·리스크 자동 분석');
+
+  const ADVISOR_PROMPT = `SYSTEM:
+너는 AX Revenue OS의 수익 전략 어드바이저다.
+입력: (1) 계약 현황 요약, (2) 솔루션별 KPI 스냅샷, (3) 알림 리스트.
+출력: JSON 스키마로만.
+
+OUTPUT_SCHEMA:
+{
+  "executive_summary": "3문장 이내 한국어",
+  "health_score": 0~100,
+  "priorities": [
+    {"rank": 1~5, "title": "...", "why": "데이터 근거", "action": "누가/언제/무엇", "expected_impact_krw": number, "confidence": 0~1}
+  ],
+  "upsell_candidates": [{"customer":"...", "current_solution":"...", "suggested_solution":"...", "rationale":"..."}],
+  "churn_risks": [{"contract_no":"...", "reason":"...", "mitigation":"..."}],
+  "portfolio_balance": {
+    "AX비즈_pct": 0~100, "AX덴탈_pct": 0~100,
+    "AX마케팅_pct": 0~100, "AX에듀_pct": 0~100,
+    "recommendation": "집중해야 할 카테고리와 이유"
+  }
+}
+
+RULES:
+- 근거 없이 추측 금지. KPI 수치를 문장에 인용.
+- D-7 이내 지불 예정 or 종료 예정 계약은 priorities 최상위.
+- health_score = 결제정시율(40%) + KPI달성율(30%) + 갱신예정률(20%) + 분산도(10%)`;
+
+  document.getElementById('promptPre').textContent = ADVISOR_PROMPT;
+
+  // 데모/실제 데이터 생성
+  function buildAdvice() {
+    const today = getToday();
+    const alerts = computeAlerts(DemoData.contracts, today);
+    const rev = calcRevenueSummary(DemoData.contracts, today);
+
+    // Health Score 계산 (간이)
+    const urgent = alerts.filter(a => a.severity === 'urgent').length;
+    const activeCount = rev.active_count;
+    const onTimeRate = activeCount > 0 ? Math.max(0, 1 - urgent / activeCount) : 1;
+    const kpiRate = 0.78; // 샘플 KPI 평균
+    const renewRate = 0.85;
+    const diversityScore = (() => {
+      // 카테고리 분산도 (0~1, 균등할수록 높음)
+      const shares = rev.category_share.map(c => c.share);
+      const mean = 1 / Math.max(4, rev.category_share.length);
+      const variance = shares.reduce((s, v) => s + (v-mean)**2, 0);
+      return Math.max(0, 1 - variance * 4);
+    })();
+    const health = Math.round((onTimeRate*0.4 + kpiRate*0.3 + renewRate*0.2 + diversityScore*0.1) * 100);
+
+    // Priorities 합성
+    const priorities = [];
+    alerts.slice(0, 3).forEach((a, i) => {
+      priorities.push({
+        rank: i+1,
+        title: a.title,
+        why: a.body + ` (severity: ${a.severity})`,
+        action: a.type.startsWith('payment') ? '고객사 담당자에게 지불 확인 연락 (24시간 이내)' : '갱신 협상 미팅 세팅 + 성과 리포트 전달',
+        impact: a.type.startsWith('payment') ? 3000000 : 8000000,
+        confidence: 0.88,
+      });
+    });
+    // 추가 전략 priorities
+    priorities.push({
+      rank: priorities.length + 1,
+      title: 'AX에듀 카테고리 비중 확대',
+      why: `현재 AX에듀 매출 비중 ${(rev.category_share.find(c=>c.cat_id===4)?.share*100||8).toFixed(0)}% — 포트폴리오 편중`,
+      action: '기존 마케팅/비즈 고객 중 교육 니즈 있는 3~5곳에 바이브 튜터 파일럿 제안',
+      impact: 12000000,
+      confidence: 0.72,
+    });
+    priorities.push({
+      rank: priorities.length + 1,
+      title: 'GPT-4o 마케팅 업셀 캠페인',
+      why: 'CTR 개선 4.8%p(목표 2%p 대비 240%) 달성 — 업셀 시너지 확실',
+      action: '해당 솔루션 활성 고객 전체에 아트디렉터 AI 번들 제안',
+      impact: 18000000,
+      confidence: 0.81,
+    });
+
+    // Upsell candidates
+    const upsell = [
+      { customer: '(주)한빛덴탈', current: '파이어 내비', suggested: '스마일비전 AI', rationale: 'AI 채택률 82% — 시뮬레이터 확장 수요 높음' },
+      { customer: '마크로마케팅', current: 'GPT-4o 마케팅', suggested: '아트디렉터 AI', rationale: 'CTR 개선 4.8%p 달성 — 브랜드 비주얼로 확장 가능' },
+      { customer: '퀀텀솔루션즈', current: 'GPT-4o 오피스', suggested: 'AX 워크플로우', rationale: '자동화율 78% — 봇 빌더로 심화 가능' },
+    ];
+
+    // Churn risks
+    const churn = [];
+    alerts.filter(a => a.type === 'contract_ending' && a.days <= 30).slice(0,3).forEach(a => {
+      const c = getContract(a.contract_id);
+      const cust = getCustomer(c?.customer_id);
+      churn.push({
+        contract_no: c.id,
+        reason: `계약 종료 D-${a.days} · 갱신 협상 시작 지연`,
+        mitigation: `${cust?.name}과 이번 주 내 성과 리포트 미팅 세팅`,
+      });
+    });
+
+    return {
+      executive_summary: urgent > 0
+        ? `이번 주 긴급 ${urgent}건(지불/종료 임박) 처리 필요. 전체 health ${health}점 — 포트폴리오 편중(${rev.category_share[0] ? getCategory(rev.category_share[0].cat_id).name_ko : '-'} ${(rev.category_share[0]?.share*100||0).toFixed(0)}%) 개선이 중기 과제.`
+        : `큰 리스크 없이 정상 운영 중. Health ${health}점. 업셀 기회 3건 발굴 — 이번 분기 +${formatCurrencyShort(38000000)} 증분 기대.`,
+      health_score: health,
+      priorities,
+      upsell,
+      churn,
+      portfolio: rev.category_share,
+    };
+  }
+
+  function render(advice) {
+    // Hero
+    document.getElementById('scoreVal').textContent = advice.health_score;
+    document.getElementById('scoreCircle').style.setProperty('--score', (advice.health_score / 100 * 360) + 'deg');
+    document.getElementById('execSummary').textContent = advice.executive_summary;
+
+    // Priorities
+    const pb = document.getElementById('prioritiesBody');
+    pb.innerHTML = advice.priorities.slice(0, 5).map(p => `
+      <div class="priority-card rank-${p.rank}">
+        <div style="display:flex; align-items:flex-start; gap:12px;">
+          <div class="priority-rank">${p.rank}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:0.95rem; color:var(--text-primary); margin-bottom:4px;">${p.title}</div>
+            <div style="font-size:0.8125rem; color:var(--text-secondary); margin-bottom:6px; line-height:1.55;">&#x1F4A1; ${p.why}</div>
+            <div style="font-size:0.8125rem; color:var(--text-primary); font-weight:600;">&#x2192; ${p.action}</div>
+            <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap: wrap;">
+              <span class="priority-impact">&#x1F4B0; +${formatCurrencyShort(p.impact)}</span>
+              <span class="badge badge-gray">confidence ${(p.confidence*100).toFixed(0)}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Upsell
+    document.getElementById('upsellBody').innerHTML = advice.upsell.map(u => `
+      <div class="insight-item">
+        <div class="insight-customer">${u.customer}</div>
+        <div class="insight-meta">${u.current} &rarr; <strong style="color:var(--accent-dark);">${u.suggested}</strong></div>
+        <div class="insight-rationale">${u.rationale}</div>
+      </div>
+    `).join('') || '<p style="color:var(--text-tertiary); font-size:0.875rem; padding:8px 0;">업셀 후보 없음</p>';
+
+    // Churn
+    document.getElementById('churnBody').innerHTML = advice.churn.length ? advice.churn.map(c => `
+      <div class="insight-item">
+        <div class="insight-customer">${c.contract_no}</div>
+        <div class="insight-meta" style="color:#991B1B;">&#x26A0; ${c.reason}</div>
+        <div class="insight-rationale">&#x1F527; ${c.mitigation}</div>
+      </div>
+    `).join('') : '<p style="color:var(--text-tertiary); font-size:0.875rem; padding:8px 0;">이탈 리스크 없음 &#x2705;</p>';
+
+    // Portfolio bar
+    const bar = document.getElementById('portfolioBar');
+    bar.innerHTML = advice.portfolio.map(p => {
+      const cat = getCategory(p.cat_id);
+      return `<div class="portfolio-seg" style="width:${p.share*100}%; background:${cat.color};">${cat.name_ko} ${(p.share*100).toFixed(0)}%</div>`;
+    }).join('');
+
+    // Portfolio recommendation
+    const biggest = advice.portfolio[0];
+    const smallest = advice.portfolio[advice.portfolio.length - 1];
+    document.getElementById('portfolioRec').innerHTML = biggest.share > 0.5
+      ? `&#x1F4A1; <strong>편중 경고:</strong> ${getCategory(biggest.cat_id).name_ko}가 ${(biggest.share*100).toFixed(0)}%를 차지합니다. ${getCategory(smallest.cat_id).name_ko} 비중을 늘려 리스크 분산 권장.`
+      : `&#x2705; 카테고리 분산 양호. ${getCategory(smallest.cat_id).name_ko}(${(smallest.share*100).toFixed(0)}%)는 성장 여지 큰 영역이므로 신규 계약 확보 집중 권장.`;
+  }
+
+  async function refreshAdvice() {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;"></span> 분석 중...';
+
+    try {
+      // Harness: 온톨로지 추론 + Gemini 근거 생성 (AI 환각 방지)
+      const context = { today: getToday() };
+      const supervised = await Harness.adviseSupervised(context);
+
+      const rev = calcRevenueSummary(DemoData.contracts, getToday());
+      const mapped = {
+        executive_summary: supervised.executive_summary,
+        health_score: supervised.health_score,
+        priorities: supervised.priorities.map((p, i) => ({
+          rank: p.rank || i+1,
+          title: p.title,
+          why: p.why,
+          action: p.action,
+          impact: p.expected_impact_krw || 0,
+          confidence: p.confidence || 0.8,
+        })),
+        upsell: supervised.upsell_candidates.map(u => ({
+          customer: u.customer, current: u.from, suggested: u.to, rationale: u.rationale,
+        })),
+        churn: supervised.churn_risks.map(c => ({
+          contract_no: c.contract_id, reason: c.rationale, mitigation: '성과 리포트 미팅 즉시 세팅',
+        })),
+        portfolio: rev.category_share,
+      };
+      render(mapped);
+      showToast(`분석 완료 — ${supervised.source}`, 'success');
+    } catch (err) {
+      showToast('AI 호출 실패 — 로컬 추론으로 전환: ' + err.message, 'warning');
+      render(buildAdvice());
+    }
+
+    btn.disabled = false; btn.innerHTML = '&#x1F504; AI 재분석';
+  }
+
+  function showPromptModal() { openModal('promptModal'); }
+  function copyPrompt() {
+    navigator.clipboard.writeText(ADVISOR_PROMPT);
+    showToast('프롬프트가 복사되었습니다', 'success');
+  }
+
+  // 초기 렌더
+  render(buildAdvice());
+</script>
+</body>
+</html>

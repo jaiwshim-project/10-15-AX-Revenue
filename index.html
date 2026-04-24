@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AX Revenue OS — AI 솔루션 계약·수익 통합 관리 플랫폼</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .hero {
+      min-height: 620px;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(79,70,229,0.18), transparent 60%),
+        radial-gradient(800px 500px at 10% 90%, rgba(16,185,129,0.15), transparent 60%),
+        linear-gradient(180deg, #0F172A 0%, #1E1B4B 60%, #0F172A 100%);
+      color: #fff;
+      padding: 64px 32px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+    }
+    .hero-inner { max-width: 1100px; width: 100%; text-align: center; position: relative; z-index: 1; }
+    .hero-logo {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 10px 20px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+    .hero-logo-mark {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #818CF8, #34D399);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.8rem;
+    }
+    .hero-logo-text { font-size: 0.8125rem; letter-spacing: 0.04em; font-weight: 600; color: rgba(255,255,255,0.85); }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.65) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-accent { background: linear-gradient(135deg, #818CF8, #34D399); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.25rem);
+      color: rgba(255,255,255,0.7);
+      max-width: 720px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-hero-primary {
+      background: linear-gradient(135deg, #4F46E5, #10B981);
+      color: #fff; padding: 14px 28px; border-radius: 12px;
+      font-size: 1rem; font-weight: 700;
+      box-shadow: 0 10px 40px rgba(79,70,229,0.45);
+      transition: all 0.25s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 56px rgba(79,70,229,0.6); }
+    .btn-hero-ghost {
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.9);
+      padding: 14px 26px; border-radius: 12px;
+      font-size: 1rem; font-weight: 600;
+      background: rgba(255,255,255,0.03);
+      transition: all 0.25s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3); }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+      padding: 24px 28px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-stat-val { font-size: 1.6rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+    .hero-stat-label { font-size: 0.8125rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    .section {
+      padding: 72px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-head { text-align: center; margin-bottom: 48px; }
+    .section-eyebrow {
+      display: inline-block;
+      padding: 5px 14px;
+      background: var(--primary-bg);
+      color: var(--primary);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .section-sub { font-size: 1rem; color: var(--text-tertiary); max-width: 640px; margin: 0 auto; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+    .feature-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 18px;
+      padding: 28px 24px;
+      transition: all 0.25s;
+    }
+    .feature-card:hover {
+      border-color: var(--primary-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--primary-bg), rgba(16,185,129,0.1));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+    }
+    .feature-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc { font-size: 0.875rem; color: var(--text-tertiary); line-height: 1.65; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .cat-card {
+      padding: 24px 20px;
+      border-radius: 16px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s;
+    }
+    .cat-card:hover { transform: translateY(-4px); }
+    .cat-biz { background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); }
+    .cat-dental { background: linear-gradient(135deg, #0891B2 0%, #06B6D4 100%); }
+    .cat-mkt { background: linear-gradient(135deg, #DB2777 0%, #EC4899 100%); }
+    .cat-edu { background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%); }
+    .cat-icon { font-size: 2rem; margin-bottom: 10px; }
+    .cat-name { font-size: 1rem; font-weight: 700; }
+    .cat-count { font-size: 0.75rem; opacity: 0.8; margin-top: 4px; }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .flow-step {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 22px 18px;
+      position: relative;
+    }
+    .flow-num {
+      position: absolute; top: -16px; left: 18px;
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.875rem;
+    }
+    .flow-title { font-size: 1rem; font-weight: 700; margin-top: 8px; margin-bottom: 6px; }
+    .flow-desc { font-size: 0.8125rem; color: var(--text-tertiary); line-height: 1.6; }
+
+    @media (max-width: 768px) {
+      .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .flow-steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-logo">
+      <div class="hero-logo-mark">AX</div>
+      <span class="hero-logo-text">Revenue Operating System v1.0</span>
+    </div>
+    <h1>AI 솔루션 매출을<br>하나의 <span class="hero-accent">운영체제</span>로 관리합니다</h1>
+    <p class="hero-sub">
+      계약서 업로드만으로 AI가 자동 파싱. 지불일 D-7 알림, 계약 종료 모니터링,
+      Solution별 KPI 자동 측정, AI 전략 추천까지 — AX비즈·덴탈·마케팅·에듀 통합 대시보드.
+    </p>
+    <div class="hero-cta">
+      <a href="dashboard.html" class="btn-hero-primary">
+        <span>&#x1F680;</span> 대시보드 시작하기
+      </a>
+      <a href="contract-upload.html" class="btn-hero-ghost">
+        <span>&#x1F4E4;</span> 계약서 업로드
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-val">4</div>
+        <div class="hero-stat-label">카테고리</div>
+      </div>
+      <div>
+        <div class="hero-stat-val">13</div>
+        <div class="hero-stat-label">페이지</div>
+      </div>
+      <div>
+        <div class="hero-stat-val">16</div>
+        <div class="hero-stat-label">KPI 포뮬러</div>
+      </div>
+      <div>
+        <div class="hero-stat-val">100%</div>
+        <div class="hero-stat-label">AI 자동화</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Value -->
+<section class="section">
+  <div class="section-head">
+    <span class="section-eyebrow">Core Value</span>
+    <h2 class="section-title">계약부터 수익까지, 자동으로</h2>
+    <p class="section-sub">8가지 핵심 기능으로 AI 솔루션 비즈니스 운영의 전 과정을 자동화합니다.</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F4E4;</div>
+      <div class="feature-title">계약서 AI 파싱</div>
+      <div class="feature-desc">PDF·이미지 업로드 → Gemini가 고객, 금액, 기간, 지불 조건을 자동 추출 → DB 등록</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F514;</div>
+      <div class="feature-title">D-7 지불 알림</div>
+      <div class="feature-desc">다음 청구일 7일 전 자동 알림. 연체는 즉시 urgent 배너로 표시</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F4C5;</div>
+      <div class="feature-title">계약 종료 추적</div>
+      <div class="feature-desc">D-30/D-7 임박 알림 + 자동 갱신 플래그 + 위약금 조항 리스크 표시</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F4CA;</div>
+      <div class="feature-title">Solution별 KPI</div>
+      <div class="feature-desc">카테고리별 4개 KPI 자동 계산 (자동화율, ROI, 전환율 등) + 히트맵 시각화</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F916;</div>
+      <div class="feature-title">AI 전략 추천</div>
+      <div class="feature-desc">현재 포트폴리오 분석 → 업셀 후보, 이탈 리스크, 우선순위 액션 자동 제안</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F4AC;</div>
+      <div class="feature-title">RAG 챗봇</div>
+      <div class="feature-desc">계약서·고객 DB를 기반으로 자연어 질의응답. "에듀큐브 다음 결제일?" 즉시 답변</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F4C8;</div>
+      <div class="feature-title">포트폴리오 분석</div>
+      <div class="feature-desc">MRR, 카테고리 비중, 고객별 LTV, 리텐션 트렌드 — 한눈에 확인</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#x1F4F1;</div>
+      <div class="feature-title">모바일 반응형</div>
+      <div class="feature-desc">데스크톱/태블릿/모바일 완전 대응. 출장 중에도 알림 즉시 확인</div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section" style="background: linear-gradient(180deg, transparent, rgba(79,70,229,0.04)); padding-top:60px;">
+  <div class="section-head">
+    <span class="section-eyebrow">Categories</span>
+    <h2 class="section-title">4개 AX 카테고리</h2>
+    <p class="section-sub">비즈, 덴탈, 마케팅, 에듀 — 확장 가능한 카테고리 구조. 향후 법률·금융·리테일 등 추가 가능.</p>
+  </div>
+  <div class="cat-grid">
+    <a href="solutions.html?cat=1" class="cat-card cat-biz">
+      <div class="cat-icon">&#x1F4BC;</div>
+      <div class="cat-name">AX비즈</div>
+      <div class="cat-count">업무 자동화 · GPT-4o 오피스</div>
+    </a>
+    <a href="solutions.html?cat=2" class="cat-card cat-dental">
+      <div class="cat-icon">&#x1FA78;</div>
+      <div class="cat-name">AX덴탈</div>
+      <div class="cat-count">치과 특화 · 스마일비전 AI</div>
+    </a>
+    <a href="solutions.html?cat=3" class="cat-card cat-mkt">
+      <div class="cat-icon">&#x1F4E3;</div>
+      <div class="cat-name">AX마케팅</div>
+      <div class="cat-count">콘텐츠 · GPT-4o 마케팅</div>
+    </a>
+    <a href="solutions.html?cat=4" class="cat-card cat-edu">
+      <div class="cat-icon">&#x1F393;</div>
+      <div class="cat-name">AX에듀</div>
+      <div class="cat-count">학습 · 바이브 튜터</div>
+    </a>
+  </div>
+</section>
+
+<!-- Workflow -->
+<section class="section">
+  <div class="section-head">
+    <span class="section-eyebrow">Workflow</span>
+    <h2 class="section-title">4단계 자동화 플로우</h2>
+    <p class="section-sub">사람이 해야 하는 일은 업로드뿐. 나머지는 AI가 처리.</p>
+  </div>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-title">업로드</div>
+      <div class="flow-desc">계약서 PDF / 사진을 드래그 앤 드롭</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-title">AI 파싱</div>
+      <div class="flow-desc">Gemini가 13개 필드 자동 추출 + 리스크 플래그</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-title">자동 등록</div>
+      <div class="flow-desc">고객·계약·지불 일정이 DB에 생성, 알림 예약</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-title">모니터링</div>
+      <div class="flow-desc">대시보드에서 D-7 알림 & KPI를 매일 확인</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" style="text-align:center; padding-bottom: 48px;">
+  <div style="background: linear-gradient(135deg, #4F46E5, #10B981); border-radius: 28px; padding: 56px 32px; color: #fff;">
+    <h2 style="color:#fff; font-size: 2rem; margin-bottom: 12px;">지금 바로 시작하세요</h2>
+    <p style="color: rgba(255,255,255,0.85); font-size: 1rem; margin-bottom: 28px;">설정 없이 데모 데이터로 즉시 체험 가능. Supabase / Gemini 연결은 사이드바에서.</p>
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <a href="dashboard.html" class="btn-hero-primary" style="background: #fff; color: var(--primary);">
+        <span>&#x1F4CA;</span> 대시보드 열기
+      </a>
+      <a href="manual.html" class="btn-hero-ghost">
+        <span>&#x1F4D6;</span> 매뉴얼 보기
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer marker for common.js auto-insert -->
+<div class="content" style="padding:0; max-width:none; min-height:0;"></div>
+
+<script src="js/common.js"></script>
+</body>
+</html>

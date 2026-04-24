@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>솔루션 카탈로그 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .sol-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .sol-tab {
+      padding: 9px 18px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--duration) var(--ease);
+      border: 1.5px solid var(--gray-200);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sol-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .sol-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .sol-tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .sol-tab-count {
+      margin-left: 4px;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      background: rgba(255,255,255,0.2);
+      border-radius: var(--radius-full);
+      font-weight: 700;
+    }
+    .sol-tab:not(.active) .sol-tab-count {
+      background: var(--gray-100);
+      color: var(--text-tertiary);
+    }
+
+    .sol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .sol-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all var(--duration) var(--ease);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .sol-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-3px);
+      border-color: var(--gray-300);
+    }
+    .sol-card-stripe {
+      height: 5px;
+      width: 100%;
+    }
+    .sol-card-body {
+      padding: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .sol-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .sol-card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+    .sol-card-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 12px;
+      letter-spacing: -0.01em;
+    }
+    .sol-card-tagline {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+    .sol-card-price {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--gray-200);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .sol-card-price-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .sol-card-price-unit {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+    .sol-card-stats {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .sol-stat {
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .sol-stat-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .sol-stat-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+    .sol-card-cta {
+      margin-top: 16px;
+      padding: 10px 0;
+      text-align: center;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-radius: var(--radius-sm);
+      background: var(--primary-bg);
+      transition: all var(--duration) var(--ease);
+    }
+    .sol-card:hover .sol-card-cta {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .empty-state {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      background: var(--surface);
+      border: 1px dashed var(--gray-300);
+      border-radius: var(--radius-lg);
+    }
+    .empty-state-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+    @media (max-width: 768px) {
+      .sol-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- KPI Summary -->
+      <div class="kpi-grid" id="summaryKpis"></div>
+
+      <!-- Tabs -->
+      <div style="margin-top: 28px;">
+        <div class="sol-tabs" id="solTabs"></div>
+      </div>
+
+      <!-- Solution Grid -->
+      <div class="sol-grid" id="solGrid"></div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script>
+  // Sidebar & Header mount
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('solutions');
+  document.getElementById('headerMount').outerHTML = renderHeader('솔루션 카탈로그', 'AX 4개 카테고리 &times; 8개 브랜드');
+
+  // URL 파라미터 읽기 (?cat=N)
+  const urlParams = new URLSearchParams(window.location.search);
+  let currentCat = parseInt(urlParams.get('cat') || '0', 10);
+  if (isNaN(currentCat)) currentCat = 0;
+
+  // --- 공통 계산 ---
+  function activeContractsFor(solId) {
+    return DemoData.contracts.filter(c => c.solution_id === solId && c.status === 'active');
+  }
+  function revenueFor(solId) {
+    return activeContractsFor(solId).reduce((s, c) => {
+      const months = Math.max(1, Math.round((new Date(c.end) - new Date(c.start)) / (1000*60*60*24*30)));
+      return s + (c.amount / months);
+    }, 0);
+  }
+  function solutionKpiScore(sol) {
+    const raw = getDemoRawForCategory(sol.cat);
+    const evalResult = evaluateSolutionKpi(sol, raw);
+    return evalResult.overall.score;
+  }
+
+  // --- Summary KPI ---
+  const activeSolIds = [...new Set(DemoData.contracts.filter(c => c.status === 'active').map(c => c.solution_id))];
+  const totalMrr = DemoData.solutions.reduce((s, sol) => s + revenueFor(sol.id), 0);
+  const avgScore = Math.round(
+    DemoData.solutions.reduce((s, sol) => s + solutionKpiScore(sol), 0) / DemoData.solutions.length
+  );
+
+  document.getElementById('summaryKpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F9E9;</span> 총 솔루션 수</div>
+      <div class="kpi-value">${DemoData.solutions.length}<span class="kpi-value-sub">개</span></div>
+      <span class="kpi-change up">&#x25B2; 4 카테고리</span>
+    </div>
+    <div class="kpi-card kpi-accent">
+      <div class="kpi-label"><span class="kpi-icon">&#x2705;</span> 활성 솔루션</div>
+      <div class="kpi-value">${activeSolIds.length}<span class="kpi-value-sub">개</span></div>
+      <span class="kpi-change up">&#x25B2; 활성 계약 보유</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F4B0;</span> 총 월매출 (MRR)</div>
+      <div class="kpi-value">${formatCurrencyShort(totalMrr)}</div>
+      <span class="kpi-change up">&#x25B2; 활성 계약 기준</span>
+    </div>
+    <div class="kpi-card ${avgScore >= 80 ? 'kpi-accent' : avgScore >= 60 ? 'kpi-warning' : 'kpi-danger'}">
+      <div class="kpi-label"><span class="kpi-icon">&#x1F3AF;</span> 평균 KPI 점수</div>
+      <div class="kpi-value">${avgScore}<span class="kpi-value-sub">/100</span></div>
+      <span class="kpi-change ${avgScore >= 80 ? 'up' : 'down'}">${avgScore >= 80 ? '&#x25B2; 양호' : avgScore >= 60 ? '&#x25A0; 주의' : '&#x25BC; 부진'}</span>
+    </div>
+  `;
+
+  // --- Tabs ---
+  function renderTabs() {
+    const total = DemoData.solutions.length;
+    const tabs = document.getElementById('solTabs');
+    let html = `
+      <button class="sol-tab ${currentCat === 0 ? 'active' : ''}" data-cat="0" onclick="filterByCategory(0)">
+        <span>&#x1F4CB;</span> 전체
+        <span class="sol-tab-count">${total}</span>
+      </button>
+    `;
+    DemoData.categories.forEach(cat => {
+      const count = DemoData.solutions.filter(s => s.cat === cat.id).length;
+      html += `
+        <button class="sol-tab ${currentCat === cat.id ? 'active' : ''}" data-cat="${cat.id}" onclick="filterByCategory(${cat.id})">
+          <span class="sol-tab-dot" style="background:${cat.color}"></span>
+          ${cat.name_ko}
+          <span class="sol-tab-count">${count}</span>
+        </button>
+      `;
+    });
+    tabs.innerHTML = html;
+  }
+
+  // --- Grid ---
+  function renderGrid() {
+    const grid = document.getElementById('solGrid');
+    const list = currentCat === 0
+      ? DemoData.solutions
+      : DemoData.solutions.filter(s => s.cat === currentCat);
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <div class="empty-state-icon">&#x1F4E6;</div>
+          <div style="font-size:0.95rem; font-weight:600; color:var(--text-secondary);">해당 카테고리의 솔루션이 없습니다.</div>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    list.forEach(sol => {
+      const cat = getCategory(sol.cat);
+      const activeCount = activeContractsFor(sol.id).length;
+      const mrr = revenueFor(sol.id);
+      const badgeClass = categoryBadgeClass(sol.cat);
+
+      html += `
+        <div class="sol-card" onclick="location.href='solution-detail.html?id=${sol.id}'">
+          <div class="sol-card-stripe" style="background:${cat.color}"></div>
+          <div class="sol-card-body">
+            <div class="sol-card-head">
+              <div class="sol-card-icon" style="background:${cat.color}18; color:${cat.color};">
+                ${cat.icon}
+              </div>
+              <span class="badge ${badgeClass}">${cat.name_ko}</span>
+            </div>
+            <div class="sol-card-name">${sol.name}</div>
+            <div class="sol-card-tagline">${sol.tagline}</div>
+
+            <div class="sol-card-price">
+              <span class="sol-card-price-num">${formatCurrencyShort(sol.price)}</span>
+              <span class="sol-card-price-unit">/ 월 기준가</span>
+            </div>
+
+            <div class="sol-card-stats">
+              <div class="sol-stat">
+                <div class="sol-stat-label">활성 계약</div>
+                <div class="sol-stat-value">${activeCount}건</div>
+              </div>
+              <div class="sol-stat">
+                <div class="sol-stat-label">이번 달 매출</div>
+                <div class="sol-stat-value">${mrr > 0 ? formatCurrencyShort(mrr) : '-'}</div>
+              </div>
+            </div>
+
+            <div class="sol-card-cta">상세 보기 &rarr;</div>
+          </div>
+        </div>
+      `;
+    });
+    grid.innerHTML = html;
+  }
+
+  // --- Filter Handler ---
+  function filterByCategory(catId) {
+    currentCat = catId;
+    // URL 업데이트 (reload 없이)
+    const newUrl = catId === 0
+      ? window.location.pathname
+      : `${window.location.pathname}?cat=${catId}`;
+    window.history.replaceState({}, '', newUrl);
+    renderTabs();
+    renderGrid();
+  }
+
+  renderTabs();
+  renderGrid();
+</script>
+</body>
+</html>

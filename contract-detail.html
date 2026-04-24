@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계약 상세 — AX Revenue OS</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    @media (max-width: 1024px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0F172A 0%, #312E81 60%, #0F172A 100%);
+      color: #fff;
+      border-radius: var(--radius-xl);
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: ''; position: absolute; right: -80px; top: -60px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(129,140,248,0.35), transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 18px;
+      position: relative; z-index: 1; flex-wrap: wrap;
+    }
+    .hero-left { flex: 1; min-width: 240px; }
+    .hero-id {
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.04em;
+    }
+    .hero-name {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 6px;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.7);
+      margin-top: 6px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+      position: relative; z-index: 1;
+    }
+    @media (max-width: 640px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+    .hero-stat {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .hero-stat-label {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .hero-stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 12px 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all var(--duration) var(--ease);
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .payment-list { display: flex; flex-direction: column; gap: 10px; }
+    .payment-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      transition: box-shadow var(--duration) var(--ease);
+    }
+    .payment-item:hover { box-shadow: var(--shadow-sm); }
+    .pay-num {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--primary-bg);
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+    .pay-item.paid .pay-num { background: var(--accent-bg); color: var(--accent-dark); }
+    .pay-main { flex: 1; min-width: 0; }
+    .pay-date { font-weight: 600; font-size: 0.9375rem; color: var(--text-primary); }
+    .pay-sub { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
+    .pay-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .pay-amount { font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+
+    .risk-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--gray-200);
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+    .risk-item.high { border-left-color: var(--danger); background: #FEF2F2; }
+    .risk-item.medium { border-left-color: var(--warning); background: #FFFBEB; }
+    .risk-item.low { border-left-color: var(--info); background: #EFF6FF; }
+    .risk-icon { font-size: 1.25rem; flex-shrink: 0; }
+    .risk-body { flex: 1; }
+    .risk-title { font-weight: 700; font-size: 0.9375rem; color: var(--text-primary); }
+    .risk-desc { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
+
+    .kpi-gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) { .kpi-gauge-grid { grid-template-columns: 1fr; } }
+    .kpi-gauge {
+      background: var(--surface);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+    .kpi-gauge-head { display: flex; justify-content: space-between; align-items: center; }
+    .kpi-gauge-label { font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
+    .kpi-gauge-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 10px;
+      letter-spacing: -0.01em;
+    }
+    .kpi-gauge-val-sub { font-size: 0.875rem; color: var(--text-tertiary); font-weight: 500; margin-left: 4px; }
+    .kpi-gauge-target { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
+    .kpi-gauge-bar {
+      height: 6px;
+      background: var(--gray-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .kpi-gauge-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.6s var(--ease);
+    }
+    .kpi-gauge-bar-fill.green { background: var(--kpi-green); }
+    .kpi-gauge-bar-fill.yellow { background: var(--kpi-yellow); }
+    .kpi-gauge-bar-fill.red { background: var(--kpi-red); }
+
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .side-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+    .side-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.875rem; }
+    .side-row-label { color: var(--text-tertiary); }
+    .side-row-value { font-weight: 600; color: var(--text-primary); }
+
+    .action-bar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      padding: 18px 0;
+      margin-top: 18px;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .health-ring {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .health-ring.green { background: rgba(16,185,129,0.15); color: #065F46; }
+    .health-ring.yellow { background: rgba(245,158,11,0.15); color: #92400E; }
+    .health-ring.red { background: rgba(239,68,68,0.15); color: #991B1B; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <div id="sidebarMount"></div>
+  <div class="main">
+    <div id="headerMount"></div>
+    <div class="content">
+
+      <!-- Hero Card -->
+      <section class="hero-card" id="heroCard"></section>
+
+      <div class="detail-grid">
+        <div>
+          <!-- Tabs -->
+          <div class="tab-bar">
+            <div class="tab-btn active" data-tab="payments">&#x1F4B3; 지불 일정</div>
+            <div class="tab-btn" data-tab="risks">&#x26A0; AI 리스크 플래그</div>
+            <div class="tab-btn" data-tab="kpi">&#x1F4CA; 이 계약의 KPI</div>
+          </div>
+
+          <!-- 지불 일정 -->
+          <div class="tab-panel active" id="tab-payments">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">&#x1F4C5; 전체 지불 일정 <span id="payCount" class="badge badge-gray" style="margin-left:8px;"></span></div>
+                <span class="badge badge-primary" id="payCycleBadge"></span>
+              </div>
+              <div class="card-body">
+                <div class="payment-list" id="paymentList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 리스크 -->
+          <div class="tab-panel" id="tab-risks">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">&#x1F916; AI 리스크 플래그</div>
+                <span class="badge badge-warning" id="riskCount"></span>
+              </div>
+              <div class="card-body" id="riskList"></div>
+            </div>
+          </div>
+
+          <!-- KPI -->
+          <div class="tab-panel" id="tab-kpi">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">&#x1F4C8; Solution KPI 스코어</div>
+                <span id="overallHealth"></span>
+              </div>
+              <div class="card-body">
+                <div class="kpi-gauge-grid" id="kpiGaugeGrid"></div>
+                <p style="font-size:0.75rem; color:var(--text-tertiary); margin-top:14px;">* 카테고리별 표준 KPI를 데모 raw data로 계산한 결과입니다. 실측 데이터가 연동되면 고객별 실제 값으로 갱신됩니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar (우측) -->
+        <aside>
+          <div class="side-card">
+            <div class="side-title">계약서 원본</div>
+            <button class="btn btn-outline w-full" id="viewDocBtn" style="justify-content:center;"><span>&#x1F4C4;</span> 계약서 PDF 보기</button>
+          </div>
+
+          <div class="side-card">
+            <div class="side-title">고객사 연락처</div>
+            <div id="customerBox"></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-title">메모</div>
+            <textarea id="memoArea" class="form-textarea" placeholder="이 계약에 대한 내부 메모..."></textarea>
+            <button class="btn btn-primary btn-sm w-full mt-8" onclick="saveMemo()" style="justify-content:center;"><span>&#x1F4BE;</span> 저장</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 하단 액션 -->
+      <div class="action-bar">
+        <button class="btn btn-outline" onclick="editContract()"><span>&#x270F;</span> 계약 수정</button>
+        <button class="btn btn-accent" onclick="renewContract()"><span>&#x1F504;</span> 연장/갱신 협상</button>
+        <button class="btn btn-secondary" onclick="changeStatus()"><span>&#x1F504;</span> 상태 변경</button>
+        <div style="flex:1;"></div>
+        <button class="btn btn-danger" onclick="deleteContract()"><span>&#x1F5D1;</span> 삭제</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/kpi-engine.js"></script>
+<script src="js/alert-engine.js"></script>
+<script>
+  // URL ?id 파라미터
+  const params = new URLSearchParams(window.location.search);
+  const contractId = params.get('id') || 'C-2601';
+  const contract = getContract(contractId) || DemoData.contracts[0];
+  const customer = getCustomer(contract.customer_id) || { name: '-', email: '-', industry: '-', size: '-' };
+  const solution = getSolution(contract.solution_id) || { name: '-', cat: 0 };
+  const category = getCategory(solution.cat) || { name_ko: '-', color: '#999' };
+
+  // Sidebar + Header
+  const urgentCount = computeAlerts(DemoData.contracts).filter(a => a.severity === 'urgent').length;
+  document.getElementById('sidebarMount').outerHTML = renderSidebar('contracts', urgentCount);
+  document.getElementById('headerMount').outerHTML = renderHeader('계약 상세', contract.id);
+
+  // 상태 라벨
+  function statusPillClass(status) {
+    return { active: 'status-active', draft: 'status-draft', ended: 'status-ended', cancelled: 'status-cancelled' }[status] || 'status-draft';
+  }
+  function statusLabel(status) {
+    return { active: '활성', draft: '초안', ended: '종료', cancelled: '취소' }[status] || status;
+  }
+  function cycleLabel(cycle) {
+    return { monthly: '월 결제', quarterly: '분기 결제', annual: '연 결제' }[cycle] || cycle;
+  }
+
+  // Hero Card
+  const endDays = daysUntil(contract.end);
+  const endBadgeCls = ddayClass(endDays);
+  document.getElementById('heroCard').innerHTML = `
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="hero-id">${contract.id}</div>
+        <div class="hero-name">${customer.name}</div>
+        <div class="hero-sub">
+          <span class="badge ${categoryBadgeClass(solution.cat)}" style="background:rgba(255,255,255,0.15); color:#fff;">${category.name_ko}</span>
+          <span style="margin-left:8px;">${solution.name}</span>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+        <span class="status-pill ${statusPillClass(contract.status)}" style="font-size:0.8125rem; padding:5px 12px;">${statusLabel(contract.status)}</span>
+        ${contract.status === 'active' && endDays != null ? `<span class="timeline-dday ${endBadgeCls}" style="font-size:0.8125rem; padding:6px 12px;">종료 ${ddayLabel(endDays)}</span>` : ''}
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-label">시작일</div>
+        <div class="hero-stat-value">${formatDate(contract.start)}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">종료일</div>
+        <div class="hero-stat-value">${formatDate(contract.end)}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">계약금액</div>
+        <div class="hero-stat-value">${formatCurrencyShort(contract.amount)}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">다음 결제</div>
+        <div class="hero-stat-value">${contract.next ? formatDate(contract.next) : '-'}</div>
+      </div>
+    </div>
+  `;
+
+  // 지불 일정 생성 (start ~ end 사이 cycle 주기로)
+  function buildPaymentSchedule() {
+    const schedule = [];
+    const start = new Date(contract.start);
+    const end = new Date(contract.end);
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const cycleMonths = contract.cycle === 'monthly' ? 1
+                      : contract.cycle === 'quarterly' ? 3
+                      : contract.cycle === 'annual' ? 12 : 1;
+
+    const totalMonths = Math.max(1, Math.round((end - start) / (1000*60*60*24*30)));
+    const totalPayments = Math.ceil(totalMonths / cycleMonths);
+    const perPayment = Math.round(contract.amount / totalPayments);
+
+    let cur = new Date(start);
+    cur.setDate(contract.payDay || start.getDate());
+    if (cur < start) cur.setMonth(cur.getMonth() + 1);
+
+    let idx = 1;
+    while (cur <= end && idx <= totalPayments) {
+      const d = daysUntil(cur);
+      let status = 'scheduled';
+      if (d < -1) status = 'paid';
+      else if (Math.abs(d) <= 7) status = 'upcoming';
+
+      schedule.push({
+        idx,
+        date: new Date(cur),
+        amount: perPayment,
+        dDays: d,
+        status,
+      });
+      cur = new Date(cur);
+      cur.setMonth(cur.getMonth() + cycleMonths);
+      idx++;
+    }
+    return schedule;
+  }
+
+  const schedule = buildPaymentSchedule();
+  document.getElementById('payCount').textContent = schedule.length + '회';
+  document.getElementById('payCycleBadge').textContent = cycleLabel(contract.cycle);
+
+  const paymentListEl = document.getElementById('paymentList');
+  if (schedule.length === 0) {
+    paymentListEl.innerHTML = '<p style="color:var(--text-tertiary); padding:16px; text-align:center;">지불 일정을 계산할 수 없습니다.</p>';
+  } else {
+    paymentListEl.innerHTML = schedule.map(p => {
+      let badgeHtml = '';
+      let rowCls = '';
+      if (p.status === 'paid') {
+        badgeHtml = `<span class="badge badge-success">&#x2713; 완료</span>`;
+        rowCls = 'paid';
+      } else if (p.status === 'upcoming') {
+        badgeHtml = `<span class="timeline-dday ${ddayClass(p.dDays)}">${ddayLabel(p.dDays)}</span>`;
+      } else {
+        badgeHtml = `<span class="badge badge-gray">예정</span>`;
+      }
+      return `
+        <div class="payment-item pay-item ${rowCls}">
+          <div class="pay-num">${p.idx}</div>
+          <div class="pay-main">
+            <div class="pay-date">${formatDateKorean(p.date)}</div>
+            <div class="pay-sub">${p.idx}회차 · ${cycleLabel(contract.cycle)}</div>
+          </div>
+          <div class="pay-right">
+            <div class="pay-amount">${formatCurrencyShort(p.amount)}</div>
+            ${badgeHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // AI 리스크 플래그 (fallback sample)
+  const risks = contract.parsed_data?.risks || [
+    { level: 'medium', title: '자동 갱신 조항 불명확', desc: '계약서 7조에 자동 갱신 관련 문구가 있으나, 갱신 거절 통지 기한이 명시되지 않음. 종료 30일 전 서면 협의 권장.' },
+    { level: 'low', title: '해지 위약금 누락', desc: '중도 해지 시 위약금 조항이 명시되지 않음. 표준 대비 리스크 낮음이나, 차후 계약에 포함 권장.' },
+    { level: 'high', title: '지불 지연 이자율 고정', desc: '지불 지연 시 월 2% 이자율이 고정되어 있으나, 한국 법정 최고이율(연 20%) 대비 재검토 필요.' },
+  ];
+  document.getElementById('riskCount').textContent = risks.length + '건';
+  document.getElementById('riskList').innerHTML = risks.length === 0
+    ? '<p style="color:var(--text-tertiary); padding:20px; text-align:center;">AI가 분석한 리스크가 없습니다.</p>'
+    : risks.map(r => `
+        <div class="risk-item ${r.level}">
+          <div class="risk-icon">${r.level === 'high' ? '&#x1F6A8;' : r.level === 'medium' ? '&#x26A0;' : '&#x1F4A1;'}</div>
+          <div class="risk-body">
+            <div class="risk-title">${r.title}</div>
+            <div class="risk-desc">${r.desc}</div>
+          </div>
+        </div>
+      `).join('');
+
+  // KPI Gauge
+  const rawData = getDemoRawForCategory(solution.cat);
+  const kpiEval = evaluateSolutionKpi(solution, rawData);
+  const gaugeGrid = document.getElementById('kpiGaugeGrid');
+
+  Object.values(kpiEval.kpis).forEach(m => {
+    let valStr = m.unit === '%' ? (m.value*100).toFixed(1)+'%'
+               : m.unit === '원' ? formatCurrencyShort(m.value)
+               : m.unit === 'h' ? m.value.toFixed(0)
+               : m.unit === 'x' ? m.value.toFixed(1)
+               : m.unit === '%p' ? (m.value*100).toFixed(1)+'%p'
+               : m.unit === '분' ? m.value.toFixed(0)
+               : m.unit === '점' ? m.value.toFixed(2)
+               : m.unit === '건' ? m.value
+               : m.value;
+    let tgtStr = m.unit === '%' ? (m.target*100).toFixed(0)+'%'
+               : m.unit === '원' ? formatCurrencyShort(m.target)
+               : m.unit === 'h' ? m.target + 'h'
+               : m.unit === 'x' ? m.target.toFixed(1) + 'x'
+               : m.unit === '%p' ? (m.target*100).toFixed(1)+'%p'
+               : m.target + m.unit;
+    const pct = Math.min(100, Math.max(0, m.ratio * 100));
+    const subUnit = ['원','h','건','분','점'].includes(m.unit) ? m.unit : '';
+
+    gaugeGrid.insertAdjacentHTML('beforeend', `
+      <div class="kpi-gauge">
+        <div class="kpi-gauge-head">
+          <span class="kpi-gauge-label">${m.label}</span>
+          <span class="kpi-cell"><span class="kpi-dot ${m.status}"></span> ${m.status === 'green' ? '달성' : m.status === 'yellow' ? '근접' : '미달'}</span>
+        </div>
+        <div class="kpi-gauge-val">${valStr}${subUnit ? `<span class="kpi-gauge-val-sub">${subUnit}</span>` : ''}</div>
+        <div class="kpi-gauge-target">목표: ${tgtStr} · ${m.delta_pct >= 0 ? '+' : ''}${m.delta_pct.toFixed(1)}%</div>
+        <div class="kpi-gauge-bar"><div class="kpi-gauge-bar-fill ${m.status}" style="width:${pct}%"></div></div>
+      </div>
+    `);
+  });
+
+  document.getElementById('overallHealth').innerHTML = `
+    <span class="health-ring ${kpiEval.overall.status}">
+      <span class="kpi-dot ${kpiEval.overall.status}"></span>
+      종합 ${kpiEval.overall.score}점
+    </span>
+  `;
+
+  // 고객사 정보
+  document.getElementById('customerBox').innerHTML = `
+    <div class="side-row"><span class="side-row-label">회사명</span><span class="side-row-value">${customer.name}</span></div>
+    <div class="side-row"><span class="side-row-label">산업</span><span class="side-row-value">${customer.industry || '-'}</span></div>
+    <div class="side-row"><span class="side-row-label">규모</span><span class="side-row-value">${customer.size || '-'}</span></div>
+    <div class="side-row"><span class="side-row-label">이메일</span><span class="side-row-value" style="font-size:0.8125rem;">${customer.email || '-'}</span></div>
+  `;
+
+  // 계약서 문서 버튼
+  const viewDocBtn = document.getElementById('viewDocBtn');
+  if (contract.document_url) {
+    viewDocBtn.onclick = () => window.open(contract.document_url, '_blank');
+  } else {
+    viewDocBtn.onclick = () => showToast('계약서 원본 파일이 없습니다. 업로드해주세요.', 'warning');
+  }
+
+  // 메모 (localStorage)
+  const memoKey = 'contract_memo_' + contract.id;
+  document.getElementById('memoArea').value = Store.get(memoKey, '') || '';
+  function saveMemo() {
+    const v = document.getElementById('memoArea').value;
+    Store.set(memoKey, v);
+    showToast('메모가 저장되었습니다', 'success');
+  }
+
+  // 탭 전환
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // 액션 핸들러
+  function editContract() { showToast('계약 수정 화면으로 이동합니다 (미구현)', 'info'); }
+  function renewContract() { showToast('AI 어드바이저가 갱신 시나리오를 분석합니다...', 'info'); setTimeout(() => window.location.href = 'ai-advisor.html', 600); }
+  function changeStatus() { showToast('상태 변경 모달 (미구현)', 'info'); }
+  function deleteContract() {
+    if (confirm(`${contract.id} 계약을 삭제하시겠습니까?`)) {
+      showToast('삭제되었습니다 (데모 모드)', 'warning');
+      setTimeout(() => window.location.href = 'contracts.html', 800);
+    }
+  }
+</script>
+</body>
+</html>
